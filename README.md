@@ -1,10 +1,13 @@
 <div align="center">
 
-# 🎞️ LUMA dateback
+# 🎞️ Retro Stamp Studio
 
-**Retro timestamps, burned onto your photos.**
-*Web app · Native Android · Zero backend.*
+**Burn retro film, VHS and digicam timestamps onto photos — web app and Android APK · Retro znaczniki daty (film, VHS, aparat) na zdjęciach — aplikacja web i APK**
 
+*Web app · Native Android · Zero backend.* The app itself is called **LUMA dateback**.
+
+[![License](https://img.shields.io/github/license/pi0trdotsys/Retro-Stamp-Studio?style=flat-square&color=000000&labelColor=000000)](LICENSE)
+[![CI](https://github.com/pi0trdotsys/Retro-Stamp-Studio/actions/workflows/ci.yml/badge.svg)](https://github.com/pi0trdotsys/Retro-Stamp-Studio/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/pi0trdotsys/Retro-Stamp-Studio?style=flat-square&label=release&color=000000&labelColor=000000)](https://github.com/pi0trdotsys/Retro-Stamp-Studio/releases/latest)
 [![React](https://img.shields.io/badge/React-19-000000?style=flat-square&logo=react&logoColor=white)](https://react.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-000000?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
@@ -44,6 +47,18 @@
 
 ---
 
+## ✨ Features
+
+- Fourteen retro stamp styles (see below), all rendered client-side on a `<canvas>` at the photo's native resolution
+- The photo's own EXIF capture date is proposed automatically; custom date/time, position, size and color are adjustable
+- Full-resolution PNG export with no watermark
+- Runs as a website and as a native Android app from one codebase
+- No accounts, no backend, no analytics
+
+## 🧰 Tech stack
+
+React 19, TypeScript, Vite, Tailwind 4 and TanStack Start for the web app; Capacitor 8 (Filesystem, Share) for the Android shell, built with Gradle; GitHub Actions for CI.
+
 ## 📷 What it is
 
 A single, data‑less screen. Fourteen ways to make a photo look like it came from something else — a 1996 point‑and‑shoot, a VHS camcorder, a Game Boy Camera, a wire‑service print, a boarding pass. Everything renders client‑side on a `<canvas>`, at the photo's native resolution, with no watermark and no server in the loop.
@@ -79,7 +94,7 @@ No accounts. No backend. No analytics. The entire product is `src/lib/stamps.ts`
 
 <br>
 
-## 🚀 Run it
+## 🚀 Getting started
 
 ```bash
 npm install
@@ -113,6 +128,16 @@ docs/IMPLEMENTATION.md   architecture notes for contributors
 ## 📲 Get the app
 
 Signed APKs and the Play Store `.aab` are attached to every [release](https://github.com/pi0trdotsys/Retro-Stamp-Studio/releases/latest).
+
+<br>
+
+## 📌 Project status
+
+Active
+
+## 📄 License
+
+MIT — see [LICENSE](LICENSE).
 
 <br>
 
