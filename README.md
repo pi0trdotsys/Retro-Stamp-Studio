@@ -2,7 +2,7 @@
 
 # 🎞️ Retro Stamp Studio
 
-**Burn retro film, VHS and digicam timestamps onto photos — web app and Android APK · Retro znaczniki daty (film, VHS, aparat) na zdjęciach — aplikacja web i APK**
+**Burn retro film, VHS and digicam timestamps onto photos - web app and Android APK · Retro znaczniki daty (film, VHS, aparat) na zdjęciach - aplikacja web i APK**
 
 *Web app · Native Android · Zero backend.* The app itself is called **LUMA dateback**.
 
@@ -61,9 +61,9 @@ React 19, TypeScript, Vite, Tailwind 4 and TanStack Start for the web app; Capac
 
 ## 📷 What it is
 
-A single, data‑less screen. Fourteen ways to make a photo look like it came from something else — a 1996 point‑and‑shoot, a VHS camcorder, a Game Boy Camera, a wire‑service print, a boarding pass. Everything renders client‑side on a `<canvas>`, at the photo's native resolution, with no watermark and no server in the loop.
+A single, data‑less screen. Fourteen ways to make a photo look like it came from something else - a 1996 point‑and‑shoot, a VHS camcorder, a Game Boy Camera, a wire‑service print, a boarding pass. Everything renders client‑side on a `<canvas>`, at the photo's native resolution, with no watermark and no server in the loop.
 
-The same screen ships two ways: as a website, and as a signed native Android app — one design system, one codebase, no logic duplicated.
+The same screen ships two ways: as a website, and as a signed native Android app - one design system, one codebase, no logic duplicated.
 
 <br>
 
@@ -71,13 +71,13 @@ The same screen ships two ways: as a website, and as a signed native Android app
 
 | | | |
 |---|---|---|
-| **Orange Quartz** — 7‑segment LCD | **VHS** — PLAY OSD | **Film Edge** — Kodak print |
-| **Polaroid** — handwritten | **Terminal** — EXIF readout | **Digicam** — Y.M.D clean |
-| **Typewriter** — 12h journal | **Pixel LCD** — Game Boy | **Receipt** — thermal print |
-| **Newsprint** — wire photo | **Caller ID** — digital LED | **Boarding Pass** — ticket stub |
-| **Arcade** — hi‑score screen | **Telegram** — STOP‑separated | |
+| **Orange Quartz** - 7‑segment LCD | **VHS** - PLAY OSD | **Film Edge** - Kodak print |
+| **Polaroid** - handwritten | **Terminal** - EXIF readout | **Digicam** - Y.M.D clean |
+| **Typewriter** - 12h journal | **Pixel LCD** - Game Boy | **Receipt** - thermal print |
+| **Newsprint** - wire photo | **Caller ID** - digital LED | **Boarding Pass** - ticket stub |
+| **Arcade** - hi‑score screen | **Telegram** - STOP‑separated | |
 
-Every style, position, scale, color, and custom date/time is defined in one file — [`src/lib/stamps.ts`](src/lib/stamps.ts).
+Every style, position, scale, color, and custom date/time is defined in one file - [`src/lib/stamps.ts`](src/lib/stamps.ts).
 
 <br>
 
@@ -107,7 +107,7 @@ Build the Android APK (Capacitor):
 npm run build:apk        # web build → cap sync → gradlew assembleDebug
 ```
 
-A signed release build needs a local, git‑ignored `android/keystore.properties` — see [`android/app/build.gradle`](android/app/build.gradle).
+A signed release build needs a local, git‑ignored `android/keystore.properties` - see [`android/app/build.gradle`](android/app/build.gradle).
 
 <br>
 
@@ -137,7 +137,7 @@ Active
 
 ## 📄 License
 
-MIT — see [LICENSE](LICENSE).
+MIT - see [LICENSE](LICENSE).
 
 <br>
 
