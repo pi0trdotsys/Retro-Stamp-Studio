@@ -11,7 +11,7 @@
 [![Release](https://img.shields.io/github/v/release/pi0trdotsys/Retro-Stamp-Studio?style=flat-square&label=release&color=000000&labelColor=000000)](https://github.com/pi0trdotsys/Retro-Stamp-Studio/releases/latest)
 [![React](https://img.shields.io/badge/React-19-000000?style=flat-square&logo=react&logoColor=white)](https://react.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-000000?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
-[![Vite](https://img.shields.io/badge/Vite-8-000000?style=flat-square&logo=vite&logoColor=white)](https://vitejs.dev)
+[![Vite](https://img.shields.io/badge/Vite-8-000000?style=flat-square&logo=vite&logoColor=white)](https://vite.dev)
 [![Tailwind](https://img.shields.io/badge/Tailwind-4-000000?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
 [![Capacitor](https://img.shields.io/badge/Capacitor-8-000000?style=flat-square&logo=capacitor&logoColor=white)](https://capacitorjs.com)
 
