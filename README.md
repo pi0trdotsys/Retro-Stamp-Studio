@@ -1,16 +1,20 @@
 <div align="center">
 
-# 🎞️ LUMA dateback
+# 🎞️ Retro Stamp Studio
 
-**Retro timestamps, burned onto your photos.**
-*Web app · Native Android · Zero backend.*
+**Burn retro film, VHS and digicam timestamps onto photos - web app and Android APK · Retro znaczniki daty (film, VHS, aparat) na zdjęciach - aplikacja web i APK**
 
+*Web app · Native Android · Zero backend.* The app itself is called **LUMA dateback**.
+
+[![License](https://img.shields.io/github/license/pi0trdotsys/Retro-Stamp-Studio?style=flat-square&color=000000&labelColor=000000)](LICENSE)
+[![CI](https://github.com/pi0trdotsys/Retro-Stamp-Studio/actions/workflows/ci.yml/badge.svg)](https://github.com/pi0trdotsys/Retro-Stamp-Studio/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/pi0trdotsys/Retro-Stamp-Studio?style=flat-square&label=release&color=000000&labelColor=000000)](https://github.com/pi0trdotsys/Retro-Stamp-Studio/releases/latest)
 [![React](https://img.shields.io/badge/React-19-000000?style=flat-square&logo=react&logoColor=white)](https://react.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-000000?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
-[![Vite](https://img.shields.io/badge/Vite-8-000000?style=flat-square&logo=vite&logoColor=white)](https://vitejs.dev)
+[![Vite](https://img.shields.io/badge/Vite-8-000000?style=flat-square&logo=vite&logoColor=white)](https://vite.dev)
 [![Tailwind](https://img.shields.io/badge/Tailwind-4-000000?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
 [![Capacitor](https://img.shields.io/badge/Capacitor-8-000000?style=flat-square&logo=capacitor&logoColor=white)](https://capacitorjs.com)
+[![OpenSSF Scorecard](https://img.shields.io/ossf-scorecard/github.com/pi0trdotsys/Retro-Stamp-Studio?style=flat-square)](https://scorecard.dev/viewer/?uri=github.com/pi0trdotsys/Retro-Stamp-Studio)
 
 </div>
 
@@ -44,11 +48,23 @@
 
 ---
 
+## ✨ Features
+
+- Fourteen retro stamp styles (see below), all rendered client-side on a `<canvas>` at the photo's native resolution
+- The photo's own EXIF capture date is proposed automatically; custom date/time, position, size and color are adjustable
+- Full-resolution PNG export with no watermark
+- Runs as a website and as a native Android app from one codebase
+- No accounts, no backend, no analytics
+
+## 🧰 Tech stack
+
+React 19, TypeScript, Vite, Tailwind 4 and TanStack Start for the web app; Capacitor 8 (Filesystem, Share) for the Android shell, built with Gradle; GitHub Actions for CI.
+
 ## 📷 What it is
 
-A single, data‑less screen. Fourteen ways to make a photo look like it came from something else — a 1996 point‑and‑shoot, a VHS camcorder, a Game Boy Camera, a wire‑service print, a boarding pass. Everything renders client‑side on a `<canvas>`, at the photo's native resolution, with no watermark and no server in the loop.
+A single, data‑less screen. Fourteen ways to make a photo look like it came from something else - a 1996 point‑and‑shoot, a VHS camcorder, a Game Boy Camera, a wire‑service print, a boarding pass. Everything renders client‑side on a `<canvas>`, at the photo's native resolution, with no watermark and no server in the loop.
 
-The same screen ships two ways: as a website, and as a signed native Android app — one design system, one codebase, no logic duplicated.
+The same screen ships two ways: as a website, and as a signed native Android app - one design system, one codebase, no logic duplicated.
 
 <br>
 
@@ -56,13 +72,13 @@ The same screen ships two ways: as a website, and as a signed native Android app
 
 | | | |
 |---|---|---|
-| **Orange Quartz** — 7‑segment LCD | **VHS** — PLAY OSD | **Film Edge** — Kodak print |
-| **Polaroid** — handwritten | **Terminal** — EXIF readout | **Digicam** — Y.M.D clean |
-| **Typewriter** — 12h journal | **Pixel LCD** — Game Boy | **Receipt** — thermal print |
-| **Newsprint** — wire photo | **Caller ID** — digital LED | **Boarding Pass** — ticket stub |
-| **Arcade** — hi‑score screen | **Telegram** — STOP‑separated | |
+| **Orange Quartz** - 7‑segment LCD | **VHS** - PLAY OSD | **Film Edge** - Kodak print |
+| **Polaroid** - handwritten | **Terminal** - EXIF readout | **Digicam** - Y.M.D clean |
+| **Typewriter** - 12h journal | **Pixel LCD** - Game Boy | **Receipt** - thermal print |
+| **Newsprint** - wire photo | **Caller ID** - digital LED | **Boarding Pass** - ticket stub |
+| **Arcade** - hi‑score screen | **Telegram** - STOP‑separated | |
 
-Every style, position, scale, color, and custom date/time is defined in one file — [`src/lib/stamps.ts`](src/lib/stamps.ts).
+Every style, position, scale, color, and custom date/time is defined in one file - [`src/lib/stamps.ts`](src/lib/stamps.ts).
 
 <br>
 
@@ -79,7 +95,7 @@ No accounts. No backend. No analytics. The entire product is `src/lib/stamps.ts`
 
 <br>
 
-## 🚀 Run it
+## 🚀 Getting started
 
 ```bash
 npm install
@@ -92,7 +108,7 @@ Build the Android APK (Capacitor):
 npm run build:apk        # web build → cap sync → gradlew assembleDebug
 ```
 
-A signed release build needs a local, git‑ignored `android/keystore.properties` — see [`android/app/build.gradle`](android/app/build.gradle).
+A signed release build needs a local, git‑ignored `android/keystore.properties` - see [`android/app/build.gradle`](android/app/build.gradle).
 
 <br>
 
@@ -113,6 +129,16 @@ docs/IMPLEMENTATION.md   architecture notes for contributors
 ## 📲 Get the app
 
 Signed APKs and the Play Store `.aab` are attached to every [release](https://github.com/pi0trdotsys/Retro-Stamp-Studio/releases/latest).
+
+<br>
+
+## 📌 Project status
+
+Active
+
+## 📄 License
+
+MIT - see [LICENSE](LICENSE).
 
 <br>
 
