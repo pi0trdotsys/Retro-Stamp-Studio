@@ -2,6 +2,26 @@
 @source "../src";
 @import "tw-animate-css";
 
+/*
+ * Fonty stempli i UI — self-hosted (@fontsource), żeby aplikacja działała bez
+ * internetu, a eksport na canvasie nigdy nie wpadał w cichy fallback na inny
+ * font, gdy nie ma sieci. Nazwy rodzin muszą zgadzać się z STAMP_FONT_FAMILIES
+ * w src/lib/stamps.ts oraz z --font-* poniżej.
+ */
+@import "@fontsource/vt323/latin-400.css";
+@import "@fontsource/vt323/latin-ext-400.css";
+@import "@fontsource/space-mono/latin-400.css";
+@import "@fontsource/space-mono/latin-ext-400.css";
+@import "@fontsource/space-mono/latin-700.css";
+@import "@fontsource/space-mono/latin-ext-700.css";
+@import "@fontsource/ibm-plex-mono/latin-400.css";
+@import "@fontsource/ibm-plex-mono/latin-ext-400.css";
+@import "@fontsource/ibm-plex-mono/latin-500.css";
+@import "@fontsource/ibm-plex-mono/latin-600.css";
+@import "@fontsource/ibm-plex-mono/latin-700.css";
+@import "@fontsource/caveat/latin-500.css";
+@import "@fontsource/caveat/latin-700.css";
+
 @custom-variant dark (&:is(.dark *));
 
 /*
@@ -136,12 +156,12 @@
 @keyframes stampglow {
   0%,
   100% {
-    text-shadow: 0 0 3px color-mix(in oklab, var(--cam-amber) 33%, transparent);
+    text-shadow: 0 0 3px color-mix(in oklab, var(--stamp-glow, var(--cam-amber)) 33%, transparent);
   }
   50% {
     text-shadow:
-      0 0 11px color-mix(in oklab, var(--cam-amber) 80%, transparent),
-      0 0 2px var(--cam-amber);
+      0 0 11px color-mix(in oklab, var(--stamp-glow, var(--cam-amber)) 80%, transparent),
+      0 0 2px var(--stamp-glow, var(--cam-amber));
   }
 }
 
