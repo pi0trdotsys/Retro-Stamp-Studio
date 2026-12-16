@@ -1,20 +1,30 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type RefObject,
+} from "react";
 import { toast } from "sonner";
 import {
   DEFAULT_STAMP,
   STAMP_COLORS,
+  STAMP_FONT_FAMILIES,
   STAMP_PRESETS,
+  computeStampLayout,
   getPreset,
   type StampColor,
   type StampConfig,
   type StampPosition,
   type StampStyleId,
 } from "@/lib/stamps";
-import { blobToBase64, renderStamp } from "@/lib/render-stamp";
+import { renderStamp } from "@/lib/render-stamp";
 import { readCaptureDate, toDateInputValue, toTimeInputValue } from "@/lib/exif-date";
+import { computeExportSize, decodeErrorMessage, validatePhotoFile } from "@/lib/photo";
+import { useElementSize } from "@/hooks/use-element-size";
 import heroPhoto from "@/assets/hero-photo.jpg";
-import beforeThumb from "@/assets/before-thumb.jpg";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -40,33 +50,6 @@ export const Route = createFileRoute("/")({
 
 const POSITIONS: StampPosition[] = ["TL", "TR", "BL", "BR", "CT", "CB"];
 
-const POSITION_CLASSES: Record<StampPosition, string> = {
-  TL: "left-3 top-3 text-left",
-  TR: "right-3 top-3 text-right",
-  BL: "left-3 bottom-3 text-left",
-  BR: "right-3 bottom-3 text-right",
-  CT: "left-1/2 top-3 -translate-x-1/2 text-center",
-  CB: "left-1/2 bottom-3 -translate-x-1/2 text-center",
-};
-
-/** CSS font-family token (podgląd DOM) per styl stempla — trzyma się w parze z `canvasFont()` w stamps.ts. */
-const STYLE_FONT_VAR: Record<StampStyleId, string> = {
-  quartz: "var(--font-pixel)",
-  gameboy: "var(--font-pixel)",
-  callerid: "var(--font-pixel)",
-  arcade: "var(--font-pixel)",
-  polaroid: "var(--font-hand)",
-  typewriter: "var(--font-display)",
-  telegram: "var(--font-display)",
-  vhs: "var(--font-mono)",
-  film: "var(--font-mono)",
-  exif: "var(--font-mono)",
-  digicam: "var(--font-mono)",
-  receipt: "var(--font-mono)",
-  newsprint: "var(--font-mono)",
-  boarding: "var(--font-mono)",
-};
-
 /** Kolor swatcha w kafelku presetu (b) — zawsze ten sam, niezależnie od aktualnie wybranego koloru stempla. */
 const PRESET_SWATCH_COLOR: Record<StampStyleId, string> = {
   quartz: STAMP_COLORS.amber,
@@ -85,34 +68,101 @@ const PRESET_SWATCH_COLOR: Record<StampStyleId, string> = {
   polaroid: "#2a2318",
 };
 
-function StampOverlay({ config }: { config: StampConfig }) {
-  const preset = getPreset(config.style);
-  const lines = preset.format(config.date, config.time);
-  const color = STAMP_COLORS[config.color];
-  const basePx = 16 * config.scale;
+/**
+ * Stempel na podglądzie. Rozmiar, położenie, font i odstępy liczy ta sama
+ * funkcja co przy eksporcie (computeStampLayout), tylko z rozmiarem ramki na
+ * ekranie zamiast rozmiaru zdjęcia — wszystko skaluje się z wysokością, więc
+ * podgląd i plik wyglądają tak samo.
+ */
+function StampOverlay({
+  config,
+  width,
+  height,
+}: {
+  config: StampConfig;
+  width: number;
+  height: number;
+}) {
+  if (width <= 0 || height <= 0) return null;
 
-  const fontFamily = STYLE_FONT_VAR[config.style];
+  const preset = getPreset(config.style);
+  const layout = computeStampLayout(width, height, config);
+  const color = STAMP_COLORS[config.color];
+  const horizontal: CSSProperties =
+    layout.align === "left"
+      ? { left: layout.margin }
+      : layout.align === "right"
+        ? { right: layout.margin }
+        : { left: 0, right: 0 };
 
   return (
     <div
-      className={`pointer-events-none absolute ${POSITION_CLASSES[config.position]} ${
-        preset.glow ? "animate-stampglow" : ""
-      }`}
-      style={{
-        color,
-        fontFamily,
-        fontSize: `${basePx}px`,
-        lineHeight: 1.15,
-        letterSpacing: config.style === "film" ? "0.15em" : "0.04em",
-        textTransform: config.style === "film" ? "uppercase" : "none",
-      }}
+      className={`pointer-events-none absolute ${preset.glow ? "animate-stampglow" : ""}`}
+      style={
+        {
+          ...horizontal,
+          top: layout.top,
+          color,
+          fontFamily: STAMP_FONT_FAMILIES[preset.font.family].css,
+          fontWeight: preset.font.weight,
+          fontSize: layout.fontPx,
+          lineHeight: `${layout.lineHeightPx}px`,
+          letterSpacing: `${layout.letterSpacingPx}px`,
+          textAlign: layout.align,
+          whiteSpace: "pre",
+          "--stamp-glow": color,
+        } as CSSProperties
+      }
     >
-      {lines.map((line, i) => (
+      {layout.lines.map((line, i) => (
         <p key={i}>{line}</p>
       ))}
     </div>
   );
 }
+
+/** Zdjęcie w ramce o proporcjach oryginału (bez kadrowania) + opcjonalny stempel. */
+function StampedFrame({
+  src,
+  alt,
+  ratio,
+  config,
+  stamp = true,
+  decorate = false,
+  imageRef,
+  crossOrigin,
+}: {
+  src: string;
+  alt: string;
+  ratio: number;
+  config: StampConfig;
+  stamp?: boolean;
+  decorate?: boolean;
+  imageRef?: RefObject<HTMLImageElement | null>;
+  crossOrigin?: "anonymous" | undefined;
+}) {
+  const [frameRef, size] = useElementSize<HTMLDivElement>();
+  return (
+    <div ref={frameRef} className="relative overflow-hidden" style={{ aspectRatio: ratio }}>
+      <img
+        ref={imageRef}
+        src={src}
+        alt={alt}
+        crossOrigin={crossOrigin}
+        className="absolute inset-0 size-full object-cover"
+      />
+      {decorate && (
+        <>
+          <div className="absolute inset-0 bg-scan pointer-events-none" />
+          <div className="absolute inset-0 bg-black/10 pointer-events-none animate-flicker" />
+        </>
+      )}
+      {stamp && <StampOverlay config={config} width={size.width} height={size.height} />}
+    </div>
+  );
+}
+
+type ExportAction = "download" | "save" | "share";
 
 // Exported (not just used as the route's `component`) so the standalone
 // Capacitor/APK entry (apk/main.tsx) can render the exact same screen
@@ -121,32 +171,68 @@ export function Index() {
   const [config, setConfig] = useState<StampConfig>(DEFAULT_STAMP);
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
   const [photoName, setPhotoName] = useState("IMG_0014.jpg");
-  const [photoDims, setPhotoDims] = useState("1080×1350");
+  const [photoSize, setPhotoSize] = useState({ width: 1080, height: 1350 });
   const [dragOver, setDragOver] = useState(false);
-  const [isExporting, setIsExporting] = useState(false);
+  const [busy, setBusy] = useState<ExportAction | null>(null);
+  const [isNative, setIsNative] = useState(false);
   const imageRef = useRef<HTMLImageElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
-  const loadFile = useCallback((file: File) => {
-    if (!file.type.startsWith("image/")) return;
-    const url = URL.createObjectURL(file);
-    setPhotoUrl(url);
-    setPhotoName(file.name);
-    const img = new Image();
-    img.onload = () => setPhotoDims(`${img.naturalWidth}×${img.naturalHeight}`);
-    img.src = url;
+  // Capacitor ładujemy dynamicznie — strona webowa (SSR) nigdy go nie importuje.
+  useEffect(() => {
+    void import("@capacitor/core").then(({ Capacitor }) =>
+      setIsNative(Capacitor.isNativePlatform()),
+    );
+  }, []);
 
-    // Best-effort: zaproponuj datę/godzinę zrobienia zdjęcia (EXIF
-    // DateTimeOriginal, fallback = data modyfikacji pliku) zamiast trzymać
-    // sztywną datę makiety — użytkownik wciąż może ją nadpisać ręcznie.
-    void readCaptureDate(file).then((captured) => {
-      if (!captured) return;
-      setConfig((c) => ({
-        ...c,
-        date: toDateInputValue(captured),
-        time: toTimeInputValue(captured),
-      }));
-    });
+  const ratio = photoSize.width / photoSize.height;
+  const exportSize = computeExportSize(photoSize.width, photoSize.height);
+
+  const loadFile = useCallback((file: File) => {
+    const check = validatePhotoFile(file);
+    if (!check.ok) {
+      toast.error("Nie można wczytać pliku", { description: check.message });
+      return;
+    }
+
+    // Najpierw dekodujemy w tle i dopiero po sukcesie podmieniamy zdjęcie —
+    // zły/nieobsługiwany plik (np. HEIC) nie zostawia pustej ramki.
+    const url = URL.createObjectURL(file);
+    const probe = new Image();
+    probe.onload = () => {
+      if (!probe.naturalWidth || !probe.naturalHeight) {
+        URL.revokeObjectURL(url);
+        toast.error("Nie udało się wczytać zdjęcia", { description: decodeErrorMessage(file) });
+        return;
+      }
+      setPhotoUrl(url);
+      setPhotoName(file.name);
+      setPhotoSize({ width: probe.naturalWidth, height: probe.naturalHeight });
+
+      const out = computeExportSize(probe.naturalWidth, probe.naturalHeight);
+      if (out.scaled) {
+        toast.info("Duże zdjęcie", {
+          description: `Eksport zostanie pomniejszony do ${out.width}×${out.height}, żeby zmieścił się w pamięci.`,
+        });
+      }
+
+      // Best-effort: zaproponuj datę/godzinę zrobienia zdjęcia (EXIF
+      // DateTimeOriginal, fallback = data modyfikacji pliku) zamiast trzymać
+      // sztywną datę makiety — użytkownik wciąż może ją nadpisać ręcznie.
+      void readCaptureDate(file).then((captured) => {
+        if (!captured) return;
+        setConfig((c) => ({
+          ...c,
+          date: toDateInputValue(captured),
+          time: toTimeInputValue(captured),
+        }));
+      });
+    };
+    probe.onerror = () => {
+      URL.revokeObjectURL(url);
+      toast.error("Nie udało się wczytać zdjęcia", { description: decodeErrorMessage(file) });
+    };
+    probe.src = url;
   }, []);
 
   useEffect(() => {
@@ -156,78 +242,71 @@ export function Index() {
   }, [photoUrl]);
 
   /**
-   * Eksport: renderuje zdjęcie + stempel na canvasie (src/lib/render-stamp.ts)
-   * w natywnej rozdzielczości źródła, a potem zapisuje wynik zależnie od
-   * platformy:
-   *  - web: zwykły `<a download>` na Blob URL (jak dotąd),
-   *  - natywnie w Capacitorze: WebView (w odróżnieniu od Chrome) nie umie
-   *    "pobrać" data:/blob: URL-a przez klik w <a download> — trzeba zapisać
-   *    plik przez Filesystem i oddać go użytkownikowi natywnym Share Sheet
-   *    (skąd może zapisać do Zdjęć albo wysłać dalej). To właśnie był powód,
-   *    dla którego eksport nie działał w spakowanym APK.
+   * Eksport: renderuje zdjęcie + stempel (src/lib/render-stamp.ts), a potem
+   * oddaje wynik zależnie od platformy:
+   *  - web ("download"): `<a download>` na Blob URL,
+   *  - Android ("save"): zapis do galerii przez MediaStore — nie zależy od
+   *    systemowego Share Sheet, który na części telefonów bywa odrzucany,
+   *  - Android ("share"): natywny Share Sheet. WebView (w odróżnieniu od
+   *    Chrome) nie umie "pobrać" blob:/data: URL-a przez `<a download>`, więc
+   *    plik trafia najpierw do cache przez Filesystem.
    */
-  const exportStamped = useCallback(async () => {
-    const source = imageRef.current;
-    if (!source || isExporting) return;
+  const exportStamped = useCallback(
+    async (action: ExportAction) => {
+      const source = imageRef.current;
+      if (!source || busy) return;
 
-    setIsExporting(true);
-    try {
-      const blob = await renderStamp(source, config);
-      const fileName = photoName.replace(/\.[^.]+$/, "") + "_stamped.png";
+      setBusy(action);
+      try {
+        const { blob, width, height, scaled } = await renderStamp(source, config);
+        const fileName = photoName.replace(/\.[^.]+$/, "") + "_stamped.png";
+        const detail = `${width}×${height}${scaled ? " (pomniejszone)" : ""}`;
 
-      const { Capacitor } = await import("@capacitor/core");
-      if (Capacitor.isNativePlatform()) {
-        const [{ Filesystem, Directory }, { Share }] = await Promise.all([
-          import("@capacitor/filesystem"),
-          import("@capacitor/share"),
-        ]);
-        const base64 = await blobToBase64(blob);
-        const written = await Filesystem.writeFile({
-          path: fileName,
-          data: base64,
-          directory: Directory.Cache,
-        });
-        // Android czasem odrzuca Share Sheet natychmiast z "Share canceled" —
-        // to nie jest użytkownik anulujący, tylko system (obserwowane m.in. na
-        // MIUI/HyperOS), najpewniej ograniczenia na uruchamianie Activity, gdy
-        // między gestem użytkownika a wywołaniem minęło kilka awaitów. Jeden
-        // cichy retry naprawia to w praktyce w 100% przypadków, jakie widzieliśmy.
-        try {
-          await Share.share({
-            title: "Zapisz stemplowane zdjęcie",
-            dialogTitle: "Zapisz lub udostępnij zdjęcie",
-            files: [written.uri],
-          });
-        } catch (shareError) {
-          const message = shareError instanceof Error ? shareError.message : String(shareError);
-          if (!/cancel/i.test(message)) throw shareError;
-          await new Promise((resolve) => setTimeout(resolve, 300));
-          await Share.share({
-            title: "Zapisz stemplowane zdjęcie",
-            dialogTitle: "Zapisz lub udostępnij zdjęcie",
-            files: [written.uri],
-          });
+        if (action === "download") {
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.download = fileName;
+          link.href = url;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          URL.revokeObjectURL(url);
+          toast.success("Zdjęcie wyeksportowane", { description: `${fileName} · ${detail}` });
+          return;
         }
-      } else {
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-        link.download = fileName;
-        link.href = url;
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        URL.revokeObjectURL(url);
-        toast.success("Zdjęcie wyeksportowane", { description: fileName });
+
+        const [{ writeBlobToCache }, { saveToGallery, shareFile }] = await Promise.all([
+          import("@/lib/native-file"),
+          import("@/lib/native-export"),
+        ]);
+        const uri = await writeBlobToCache(blob, fileName);
+
+        if (action === "save") {
+          const outcome = await saveToGallery(uri, fileName);
+          if (outcome === "saved") {
+            toast.success("Zapisano w galerii", {
+              description: `Pictures/LUMA dateback · ${detail}`,
+            });
+          } else {
+            toast.info("Ten Android nie pozwala zapisać do galerii", {
+              description: "Otwieram udostępnianie.",
+            });
+            await shareFile(uri);
+          }
+        } else {
+          await shareFile(uri);
+        }
+      } catch (error) {
+        console.error(error);
+        toast.error("Eksport się nie powiódł", {
+          description: error instanceof Error ? error.message : "Spróbuj ponownie.",
+        });
+      } finally {
+        setBusy(null);
       }
-    } catch (error) {
-      console.error(error);
-      toast.error("Eksport się nie powiódł", {
-        description: error instanceof Error ? error.message : "Spróbuj ponownie.",
-      });
-    } finally {
-      setIsExporting(false);
-    }
-  }, [config, photoName, isExporting]);
+    },
+    [config, photoName, busy],
+  );
 
   const set = <K extends keyof StampConfig>(key: K, value: StampConfig[K]) =>
     setConfig((c) => ({ ...c, [key]: value }));
@@ -267,43 +346,38 @@ export function Index() {
 
         {/* hero canvas */}
         <section className="animate-rise [animation-delay:60ms]">
-          <div
-            className={`relative rounded-[10px] overflow-hidden ring-1 transition-colors ${
-              dragOver ? "ring-cam-amber" : "ring-black/40"
-            }`}
-            onDragOver={(e) => {
-              e.preventDefault();
-              setDragOver(true);
-            }}
-            onDragLeave={() => setDragOver(false)}
-            onDrop={(e) => {
-              e.preventDefault();
-              setDragOver(false);
-              const file = e.dataTransfer.files?.[0];
-              if (file) loadFile(file);
-            }}
-          >
-            {photoUrl ? (
-              <img
-                ref={imageRef}
-                src={photoUrl}
-                alt="Wgrane zdjęcie z nałożonym stemplem"
-                className="w-full aspect-[4/5] object-cover"
-                crossOrigin="anonymous"
+          {/* Wysokie zdjęcia (np. screenshoty 9:16) nie mogą zająć więcej niż ~75% ekranu. */}
+          <div className="mx-auto" style={{ width: `min(100%, ${(ratio * 75).toFixed(2)}vh)` }}>
+            <div
+              className={`relative rounded-[10px] overflow-hidden ring-1 transition-colors ${
+                dragOver ? "ring-cam-amber" : "ring-black/40"
+              }`}
+              onDragOver={(e) => {
+                e.preventDefault();
+                setDragOver(true);
+              }}
+              onDragLeave={() => setDragOver(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setDragOver(false);
+                const file = e.dataTransfer.files?.[0];
+                if (file) loadFile(file);
+              }}
+            >
+              <StampedFrame
+                src={photoUrl ?? heroPhoto}
+                alt={
+                  photoUrl
+                    ? "Wgrane zdjęcie z nałożonym stemplem"
+                    : "Przykładowe zdjęcie ulicy w deszczu z nałożonym retro stemplem daty"
+                }
+                ratio={ratio}
+                config={config}
+                decorate
+                imageRef={imageRef}
+                crossOrigin={photoUrl ? "anonymous" : undefined}
               />
-            ) : (
-              <img
-                ref={imageRef}
-                src={heroPhoto}
-                alt="Przykładowe zdjęcie ulicy w deszczu z nałożonym retro stemplem daty"
-                width={1080}
-                height={1350}
-                className="w-full aspect-[4/5] object-cover"
-              />
-            )}
-            <div className="absolute inset-0 bg-scan pointer-events-none" />
-            <div className="absolute inset-0 bg-black/10 pointer-events-none animate-flicker" />
-            <StampOverlay config={config} />
+            </div>
           </div>
 
           {/* upload state */}
@@ -314,8 +388,8 @@ export function Index() {
           >
             <span className="size-2 rounded-full bg-cam-amber animate-stampglow" />
             <span className="text-[11px] text-cam-dim">
-              <span className="text-cam-cream">{photoName}</span> · {photoDims} ·{" "}
-              <span className="text-cam-amber">STAMPED</span>
+              <span className="text-cam-cream">{photoName}</span> · {photoSize.width}×
+              {photoSize.height} · <span className="text-cam-amber">STAMPED</span>
             </span>
             <span className="ml-auto text-[10px] uppercase tracking-[0.15em] text-cam-dim">
               drop / capture
@@ -329,6 +403,8 @@ export function Index() {
             onChange={(e) => {
               const file = e.target.files?.[0];
               if (file) loadFile(file);
+              // Pozwala wybrać ten sam plik jeszcze raz (inaczej `change` nie odpali).
+              e.target.value = "";
             }}
           />
         </section>
@@ -361,9 +437,7 @@ export function Index() {
                 >
                   <span
                     className={
-                      STYLE_FONT_VAR[preset.id] === "var(--font-pixel)"
-                        ? "seg text-lg"
-                        : "text-[11px] leading-tight"
+                      preset.font.family === "VT323" ? "seg text-lg" : "text-[11px] leading-tight"
                     }
                     style={{
                       fontFamily: preset.id === "polaroid" ? "var(--font-hand)" : undefined,
@@ -480,36 +554,58 @@ export function Index() {
             </span>
           </div>
           <div className="grid grid-cols-2 gap-2">
-            <div className="relative rounded-[8px] overflow-hidden ring-1 ring-cam-line">
-              <img
-                src={photoUrl ?? beforeThumb}
+            <div className="rounded-[8px] overflow-hidden ring-1 ring-cam-line">
+              <StampedFrame
+                src={photoUrl ?? heroPhoto}
                 alt="Zdjęcie przed nałożeniem stempla"
-                loading="lazy"
-                className="w-full aspect-square object-cover"
+                ratio={ratio}
+                config={config}
+                stamp={false}
               />
             </div>
-            <div className="relative rounded-[8px] overflow-hidden ring-1 ring-cam-amber">
-              <img
-                src={photoUrl ?? beforeThumb}
+            <div className="rounded-[8px] overflow-hidden ring-1 ring-cam-amber">
+              <StampedFrame
+                src={photoUrl ?? heroPhoto}
                 alt="Zdjęcie po nałożeniu stempla"
-                loading="lazy"
-                className="w-full aspect-square object-cover"
+                ratio={ratio}
+                config={config}
               />
-              <div className="absolute inset-0">
-                <StampOverlay config={{ ...config, scale: config.scale * 0.55 }} />
-              </div>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={exportStamped}
-            disabled={isExporting}
-            className="mt-3 w-full py-3 rounded-[8px] bg-cam-amber text-cam-bg font-display font-bold text-sm uppercase tracking-[0.1em] cursor-pointer hover:brightness-110 transition disabled:cursor-wait disabled:opacity-70"
-          >
-            {isExporting ? "Exporting…" : "Export stamped photo"}
-          </button>
+
+          {isNative ? (
+            <>
+              <button
+                type="button"
+                onClick={() => exportStamped("save")}
+                disabled={busy !== null}
+                className="mt-3 w-full py-3 rounded-[8px] bg-cam-amber text-cam-bg font-display font-bold text-sm uppercase tracking-[0.1em] cursor-pointer hover:brightness-110 transition disabled:cursor-wait disabled:opacity-70"
+              >
+                {busy === "save" ? "Saving…" : "Save to gallery"}
+              </button>
+              <button
+                type="button"
+                onClick={() => exportStamped("share")}
+                disabled={busy !== null}
+                className="mt-2 w-full py-2.5 rounded-[8px] ring-1 ring-cam-line text-cam-cream font-display font-bold text-xs uppercase tracking-[0.1em] cursor-pointer hover:ring-cam-amber transition disabled:cursor-wait disabled:opacity-70"
+              >
+                {busy === "share" ? "Sharing…" : "Share"}
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              onClick={() => exportStamped("download")}
+              disabled={busy !== null}
+              className="mt-3 w-full py-3 rounded-[8px] bg-cam-amber text-cam-bg font-display font-bold text-sm uppercase tracking-[0.1em] cursor-pointer hover:brightness-110 transition disabled:cursor-wait disabled:opacity-70"
+            >
+              {busy === "download" ? "Exporting…" : "Export stamped photo"}
+            </button>
+          )}
           <p className="mt-2 text-center text-[10px] uppercase tracking-[0.15em] text-cam-dim">
-            PNG · {photoDims} · no watermark
+            PNG · {exportSize.width}×{exportSize.height}
+            {exportSize.scaled ? ` (scaled from ${photoSize.width}×${photoSize.height})` : ""} · no
+            watermark
           </p>
         </section>
       </main>
