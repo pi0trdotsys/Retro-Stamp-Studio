@@ -5,7 +5,8 @@
     "vite.config.ts",
     "eslint.config.js",
     "apk/**/*.ts",
-    "apk/**/*.tsx"
+    "apk/**/*.tsx",
+    "vitest.config.ts"
   ],
   "compilerOptions": {
     "target": "ES2022",
