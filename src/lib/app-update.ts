@@ -22,12 +22,18 @@ interface UpdateProgress {
   percent: number;
   /** One sentence about the current state, or "". */
   message: string;
+  /** The user came from the notification: open the update screen, then call openDone. */
+  open: boolean;
+  /** Notifications about new versions; "blocked" when only Android's consent is missing. */
+  notices: "on" | "off" | "blocked";
 }
 
 export interface UpdateState extends UpdateProgress {
   installed: string;
   /** The app should show the new version by itself now. */
   offer: boolean;
+  /** The app should ask now whether to notify about new versions. */
+  askNotices: boolean;
   /** What Android will ask on the first update, or "". */
   hint: string;
   /** Every version newer than the installed one, newest first. */
@@ -43,6 +49,10 @@ interface AppUpdatePlugin {
   update(): Promise<void>;
   later(): Promise<void>;
   newsSeen(): Promise<void>;
+  openDone(): Promise<void>;
+  setBusy(options: { on: boolean }): Promise<void>;
+  setNotices(options: { on: boolean }): Promise<void>;
+  answerNotices(options: { yes: boolean }): Promise<void>;
   addListener(
     event: "state",
     listener: (progress: UpdateProgress) => void,
@@ -50,6 +60,18 @@ interface AppUpdatePlugin {
 }
 
 const Native = registerPlugin<AppUpdatePlugin>("AppUpdate");
+
+/** The update screen is open, so the press on the notification is dealt with. */
+export const openDone = () => void Native.openDone();
+
+/** For a screen whose work an update would destroy: while `busy`, the app neither offers nor installs anything. */
+export function useUpdateBusy(busy: boolean) {
+  useEffect(() => {
+    if (!busy || !Capacitor.isNativePlatform()) return;
+    void Native.setBusy({ on: true });
+    return () => void Native.setBusy({ on: false });
+  }, [busy]);
+}
 
 /** The state of updates, or null on the web and until the phone has answered. */
 export function useAppUpdate(polish: boolean) {
@@ -61,10 +83,11 @@ export function useAppUpdate(polish: boolean) {
 
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return;
-    let phase = "";
+    let last = "";
     const listener = Native.addListener("state", (progress) => {
-      if (progress.phase !== phase) {
-        phase = progress.phase;
+      const now = `${progress.phase} ${progress.open} ${progress.notices}`;
+      if (now !== last) {
+        last = now;
         void refresh();
       } else {
         setState((previous) => previous && { ...previous, ...progress });
@@ -80,5 +103,7 @@ export function useAppUpdate(polish: boolean) {
     update: () => void Native.update(),
     later: () => void Native.later().then(refresh),
     newsSeen: () => void Native.newsSeen().then(refresh),
+    setNotices: (on: boolean) => void Native.setNotices({ on }).then(refresh),
+    answerNotices: (yes: boolean) => void Native.answerNotices({ yes }).then(refresh),
   };
 }

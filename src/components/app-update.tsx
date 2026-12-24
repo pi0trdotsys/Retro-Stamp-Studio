@@ -8,7 +8,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { useAppUpdate, type UpdateRelease, type UpdateState } from "@/lib/app-update";
+import { Switch } from "@/components/ui/switch";
+import { openDone, useAppUpdate, type UpdateRelease, type UpdateState } from "@/lib/app-update";
 
 const words = (polish: boolean) =>
   polish
@@ -24,6 +25,14 @@ const words = (polish: boolean) =>
         again: "Spróbuj ponownie",
         later: "Później",
         history: "Historia zmian",
+        notices: "Powiadamiaj o nowych wersjach",
+        blocked:
+          "Android nie pozwala teraz tej aplikacji na powiadomienia. Włącz przełącznik, żeby to zmienić.",
+        askTitle: "Powiadomić o nowej wersji?",
+        askText:
+          "Aplikacja raz na dobę sama sprawdzi, czy jest nowa wersja, i pokaże powiadomienie z listą zmian. Sama niczego nie zainstaluje. Android zapyta teraz o zgodę na powiadomienia.",
+        yes: "Powiadamiaj",
+        no: "Nie teraz",
         hide: "Ukryj",
       }
     : {
@@ -38,6 +47,14 @@ const words = (polish: boolean) =>
         again: "Try again",
         later: "Later",
         history: "Change history",
+        notices: "Notify me about new versions",
+        blocked:
+          "Android does not let this app show notifications now. Turn the switch on to change that.",
+        askTitle: "Notify you about new versions?",
+        askText:
+          "Once a day the app checks by itself for a new version and shows a notification with the changes. It installs nothing on its own. Android will now ask you to allow notifications.",
+        yes: "Notify me",
+        no: "Not now",
         hide: "Hide",
       };
 
@@ -97,19 +114,52 @@ function Status({ state }: { state: UpdateState }) {
   );
 }
 
-/** Put it once at the root: offers a new version by itself and, after an update, shows once what has changed. */
-export function AppUpdateDialog({ polish = phoneInPolish() }: { polish?: boolean }) {
-  const { state, update, later, newsSeen } = useAppUpdate(polish);
+/**
+ * Put it once at the root: offers a new version by itself and, after an update, shows once what has changed. On screens
+ * that must not be interrupted keep it with `quiet`: then it opens only when the user presses the notification.
+ */
+export function AppUpdateDialog({
+  polish = phoneInPolish(),
+  quiet = false,
+}: {
+  polish?: boolean;
+  quiet?: boolean;
+}) {
+  const { state, update, later, newsSeen, answerNotices } = useAppUpdate(polish);
   const [open, setOpen] = useState(false);
   const w = words(polish);
-  const offer = !!state?.offer && state.news.length === 0;
+  const offer = !quiet && !!state?.offer && state.news.length === 0;
+  const asked = !!state?.open;
 
   useEffect(() => {
     if (offer) setOpen(true);
   }, [offer]);
+  useEffect(() => {
+    if (!asked) return;
+    setOpen(true);
+    openDone();
+  }, [asked]);
 
   if (!state) return null;
-  const news = state.news.length > 0;
+  const news = !quiet && state.news.length > 0;
+  if (!quiet && state.askNotices && !news && !open) {
+    return (
+      <Dialog open onOpenChange={(next) => !next && answerNotices(false)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{w.askTitle}</DialogTitle>
+            <DialogDescription>{w.askText}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter className="flex-row justify-end gap-2">
+            <Button variant="ghost" onClick={() => answerNotices(false)}>
+              {w.no}
+            </Button>
+            <Button onClick={() => answerNotices(true)}>{w.yes}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    );
+  }
   const close = () => {
     if (news) return newsSeen();
     if (!working(state)) later();
@@ -155,7 +205,7 @@ export function AppUpdateDialog({ polish = phoneInPolish() }: { polish?: boolean
 
 /** For the settings screen. Shows nothing on the web. */
 export function AppUpdateCard({ polish = phoneInPolish() }: { polish?: boolean }) {
-  const { state, check, update } = useAppUpdate(polish);
+  const { state, check, update, setNotices } = useAppUpdate(polish);
   const [past, setPast] = useState(false);
   const w = words(polish);
   if (!state) return null;
@@ -191,6 +241,11 @@ export function AppUpdateCard({ polish = phoneInPolish() }: { polish?: boolean }
           </Button>
         )}
       </div>
+      <label className="flex items-center justify-between gap-3 text-sm">
+        {w.notices}
+        <Switch checked={state.notices === "on"} onCheckedChange={setNotices} />
+      </label>
+      {state.notices === "blocked" && <p className="text-xs text-muted-foreground">{w.blocked}</p>}
       {past && <Changes releases={state.history} none={w.none} />}
     </section>
   );

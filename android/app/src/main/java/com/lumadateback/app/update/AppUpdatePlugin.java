@@ -18,6 +18,7 @@ public class AppUpdatePlugin extends Plugin implements AppUpdater.Listener {
     @Override
     public void load() {
         AppUpdater.start(getActivity().getApplication());
+        AppUpdater.setBusy(false); // the page has just been loaded again
         AppUpdater.listen(this);
     }
 
@@ -37,10 +38,12 @@ public class AppUpdatePlugin extends Plugin implements AppUpdater.Listener {
         onMain(() -> {
             Boolean polish = call.getBoolean("polish");
             if (polish != null) texts = new UpdateTexts(polish);
+            UpdateNotice.language(getContext(), texts);
             AppUpdater.State s = AppUpdater.state();
             JSObject out = brief(s);
             out.put("installed", AppUpdater.installedVersion(getContext()));
             out.put("offer", AppUpdater.offerDue(getContext()));
+            out.put("askNotices", UpdateNotice.offerDue(getActivity()));
             out.put("hint", AppUpdater.allowed(getContext()) ? "" : texts.firstTime());
             out.put("changes", releases(s.changes));
             out.put("news", releases(AppUpdater.whatsNew(getContext())));
@@ -69,6 +72,30 @@ public class AppUpdatePlugin extends Plugin implements AppUpdater.Listener {
         run(call, () -> AppUpdater.whatsNewSeen(getContext()));
     }
 
+    /** The update screen has opened after the user pressed the notification. */
+    @PluginMethod
+    public void openDone(PluginCall call) {
+        run(call, AppUpdater::openDone);
+    }
+
+    /** A screen with work that an update would destroy: nothing is installed while it is open. */
+    @PluginMethod
+    public void setBusy(PluginCall call) {
+        run(call, () -> AppUpdater.setBusy(Boolean.TRUE.equals(call.getBoolean("on"))));
+    }
+
+    /** The switch of the notifications about new versions. */
+    @PluginMethod
+    public void setNotices(PluginCall call) {
+        run(call, () -> UpdateNotice.turn(getActivity(), Boolean.TRUE.equals(call.getBoolean("on"))));
+    }
+
+    /** The user's answer to the question whether to notify about new versions. */
+    @PluginMethod
+    public void answerNotices(PluginCall call) {
+        run(call, () -> UpdateNotice.offerAnswered(getActivity(), Boolean.TRUE.equals(call.getBoolean("yes"))));
+    }
+
     private void run(PluginCall call, Runnable action) {
         onMain(() -> {
             action.run();
@@ -87,6 +114,8 @@ public class AppUpdatePlugin extends Plugin implements AppUpdater.Listener {
         out.put("version", s.release == null ? "" : s.release.version);
         out.put("percent", s.percent);
         out.put("message", texts.status(s));
+        out.put("open", AppUpdater.openAsked());
+        out.put("notices", UpdateNotice.status(getContext()).name().toLowerCase(Locale.ROOT));
         return out;
     }
 

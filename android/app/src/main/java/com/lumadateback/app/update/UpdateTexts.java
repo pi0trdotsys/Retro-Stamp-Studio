@@ -5,14 +5,30 @@ import java.util.Locale;
 /** Words of the update screens, in Polish or English. */
 public final class UpdateTexts {
     private final boolean pl;
+    private final boolean auto;
 
     public UpdateTexts(boolean polish) {
+        this(polish, false);
+    }
+
+    private UpdateTexts(boolean polish, boolean auto) {
         pl = polish;
+        this.auto = auto;
     }
 
     /** Follows the language of the phone. */
     public static UpdateTexts auto() {
-        return new UpdateTexts("pl".equals(Locale.getDefault().getLanguage()));
+        return new UpdateTexts("pl".equals(Locale.getDefault().getLanguage()), true);
+    }
+
+    /** What {@link #language} returned, kept for the notification, which appears when no screen is open. */
+    static UpdateTexts of(String language) {
+        return "pl".equals(language) || "en".equals(language) ? new UpdateTexts("pl".equals(language)) : auto();
+    }
+
+    /** "pl", "en", or "auto" when it follows the phone. */
+    String language() {
+        return auto ? "auto" : pl ? "pl" : "en";
     }
 
     public String title() { return pl ? "Aktualizacje" : "Updates"; }
@@ -28,6 +44,27 @@ public final class UpdateTexts {
     public String again() { return pl ? "Spróbuj ponownie" : "Try again"; }
     public String later() { return pl ? "Później" : "Later"; }
     public String close() { return "OK"; }
+
+    // The notification and its switch.
+    public String noticeTitle(String app, String version) { return (pl ? "Nowa wersja: " : "New version: ") + app + " " + version; }
+    public String noticeSwitch() { return pl ? "Powiadamiaj o nowych wersjach" : "Notify me about new versions"; }
+    public String noticeBlocked() { return pl ? "Android nie pozwala teraz tej aplikacji na powiadomienia. Włącz przełącznik, żeby to zmienić." : "Android does not let this app show notifications now. Turn the switch on to change that."; }
+    public String offerTitle() { return pl ? "Powiadomić o nowej wersji?" : "Notify you about new versions?"; }
+    public String offerText() {
+        return pl ? "Aplikacja raz na dobę sama sprawdzi, czy jest nowa wersja, i pokaże powiadomienie z listą zmian. Sama niczego nie zainstaluje. Android zapyta teraz o zgodę na powiadomienia."
+            : "Once a day the app checks by itself for a new version and shows a notification with the changes. It installs nothing on its own. Android will now ask you to allow notifications.";
+    }
+    public String offerYes() { return pl ? "Powiadamiaj" : "Notify me"; }
+    public String offerNo() { return pl ? "Nie teraz" : "Not now"; }
+
+    /** The last line of a notification that has no room for all changes. */
+    public String more(int changes) {
+        if (!pl) return "and " + changes + (changes == 1 ? " more change" : " more changes");
+        int tens = changes % 100;
+        int ones = changes % 10;
+        boolean few = ones >= 2 && ones <= 4 && (tens < 12 || tens > 14);
+        return "i jeszcze " + changes + (changes == 1 ? " zmiana" : few ? " zmiany" : " zmian");
+    }
 
     /** Shown under the list of changes before the first update. */
     public String firstTime() {
@@ -55,10 +92,12 @@ public final class UpdateTexts {
             case DAMAGED: return pl ? "Pobrany plik jest niekompletny lub uszkodzony. Spróbuj ponownie." : "The downloaded file is incomplete or damaged. Try again.";
             case OTHER_APP: return pl ? "Plik z wydania to inna aplikacja. Nic nie zainstalowano." : "The released file is a different app. Nothing was installed.";
             case NOT_NEWER: return pl ? "Plik z wydania nie jest nowszy od tej aplikacji." : "The released file is not newer than this app.";
-            case OTHER_KEY: return pl ? "Nowa wersja ma inny podpis, więc Android jej nie przyjmie. Trzeba raz odinstalować aplikację i zainstalować ją od nowa."
-                : "The new version is signed with a different key, so Android will not accept it. Uninstall the app once and install it again.";
+            case OTHER_KEY: return pl ? "Nowa wersja ma inny podpis, więc Android jej nie przyjmie. Trzeba raz odinstalować aplikację i zainstalować ją od nowa, a to usuwa jej dane. Najpierw zapisz kopię, jeśli aplikacja to umie."
+                : "The new version is signed with a different key, so Android will not accept it. Uninstall the app once and install it again. This deletes its data, so save a backup first if the app offers one.";
             case NO_SPACE: return pl ? "Za mało miejsca na telefonie." : "Not enough space on the phone.";
             case CANCELLED: return pl ? "Aktualizacja przerwana. Możesz ją dokończyć w każdej chwili." : "Update cancelled. You can finish it at any time.";
+            case BUSY: return pl ? "Aktualizacja zamyka aplikację, a trwa nagrywanie, budzik albo inna praca, której nie można przerwać. Zaktualizuj, gdy się skończy."
+                : "An update closes the app, and a recording, an alarm or other work that must not be interrupted is going on. Update when it has finished.";
             default: return pl ? "Android odrzucił aktualizację. Spróbuj ponownie." : "Android refused the update. Try again.";
         }
     }
