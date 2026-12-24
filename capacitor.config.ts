@@ -11,7 +11,9 @@ const config: CapacitorConfig = {
   backgroundColor: "#0A0704",
   plugins: {
     // The app is always dark, so the clock and icons stay white also when the phone is in light mode.
-    SystemBars: { style: "DARK" },
+    // The hint: the page draws under the system bars (viewport-fit=cover). Until Capacitor finds that out it pads
+    // the whole window, and the logo on the splash screen jumps by the height of the navigation bar.
+    SystemBars: { style: "DARK", initialViewportFitValueHint: "cover" },
   },
 };
 
