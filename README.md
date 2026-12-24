@@ -52,7 +52,11 @@
 
 - Fourteen retro stamp styles (see below), all rendered client-side on a `<canvas>` at the photo's native resolution
 - The photo's own EXIF capture date is proposed automatically; custom date/time, position, size and color are adjustable
-- Full-resolution PNG export with no watermark
+- The preview uses the same layout code as the export, so what you see is what you save
+- Full-resolution PNG export with no watermark; photos too large for the phone's memory (over 24 MP or 16,384 px on a side) are scaled down and the app says so
+- On Android, "Save to gallery" writes straight to `Pictures/LUMA dateback` and "Share" opens the system share sheet
+- Works offline: the stamp fonts are bundled with the app
+- Android updates from inside the app: it finds a new release by itself, lists every change since your version and installs it with one tap
 - Runs as a website and as a native Android app from one codebase
 - No accounts, no backend, no analytics
 
@@ -88,7 +92,7 @@ Every style, position, scale, color, and custom date/time is defined in one file
 input           →  drag/drop or file capture, EXIF DateTimeOriginal read on upload
 render          →  canvas at native resolution, shared by live preview and export
 export (web)    →  Blob URL → <a download>
-export (native) →  Filesystem.writeFile → native Share Sheet
+export (native) →  "Save to gallery": MediaStore (Android 10+) · "Share": native Share Sheet
 ```
 
 No accounts. No backend. No analytics. The entire product is `src/lib/stamps.ts`, `src/lib/render-stamp.ts`, `src/lib/exif-date.ts`, and one route.
@@ -119,6 +123,8 @@ src/lib/stamps.ts        specification — presets, formatting, colors
 src/lib/render-stamp.ts  canvas → PNG blob renderer
 src/lib/exif-date.ts     EXIF capture-date detection
 src/routes/index.tsx     the entire UI
+src/lib/photo.ts         file checks and export size limits
+src/lib/app-update.ts    in-app updates, Android only (native part: android/…/update/)
 apk/                     standalone client build, no SSR — feeds the Capacitor shell
 android/                 native Android project
 docs/IMPLEMENTATION.md   architecture notes for contributors
@@ -129,6 +135,10 @@ docs/IMPLEMENTATION.md   architecture notes for contributors
 ## 📲 Get the app
 
 Signed APKs and the Play Store `.aab` are attached to every [release](https://github.com/pi0trdotsys/Retro-Stamp-Studio/releases/latest).
+
+From version 1.3.0 the Android app updates itself: it checks GitHub for a new release when you open it (at most every 6 hours), shows everything that changed since your version and installs it after you tap "Zaktualizuj". The file has to come from this repository, match GitHub's SHA-256 and carry the same signature as the installed app. Versions up to 1.2.0 have no updater, so 1.3.0 has to be installed by hand once.
+
+All changes are listed in [`CHANGELOG.md`](CHANGELOG.md) (in Polish).
 
 <br>
 
