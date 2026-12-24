@@ -1,161 +1,168 @@
 <div align="center">
 
-# 🎞️ Retro Stamp Studio
+<img src="android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" width="96" alt="">
 
-**Burn retro film, VHS and digicam timestamps onto photos - web app and Android APK · Retro znaczniki daty (film, VHS, aparat) na zdjęciach - aplikacja web i APK**
+# Retro Stamp Studio
 
-*Web app · Native Android · Zero backend.* The app itself is called **LUMA dateback**.
+**Puts a retro date on your photos, as if a film camera, a VHS camcorder or a Game Boy had printed it.**
 
-[![License](https://img.shields.io/github/license/pi0trdotsys/Retro-Stamp-Studio?style=flat-square&color=000000&labelColor=000000)](LICENSE)
+🇬🇧 English · [🇵🇱 Polski](README.pl.md)
+
 [![CI](https://github.com/pi0trdotsys/Retro-Stamp-Studio/actions/workflows/ci.yml/badge.svg)](https://github.com/pi0trdotsys/Retro-Stamp-Studio/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/pi0trdotsys/Retro-Stamp-Studio?style=flat-square&label=release&color=000000&labelColor=000000)](https://github.com/pi0trdotsys/Retro-Stamp-Studio/releases/latest)
-[![React](https://img.shields.io/badge/React-19-000000?style=flat-square&logo=react&logoColor=white)](https://react.dev)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5-000000?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
-[![Vite](https://img.shields.io/badge/Vite-8-000000?style=flat-square&logo=vite&logoColor=white)](https://vite.dev)
-[![Tailwind](https://img.shields.io/badge/Tailwind-4-000000?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
-[![Capacitor](https://img.shields.io/badge/Capacitor-8-000000?style=flat-square&logo=capacitor&logoColor=white)](https://capacitorjs.com)
-[![OpenSSF Scorecard](https://img.shields.io/ossf-scorecard/github.com/pi0trdotsys/Retro-Stamp-Studio?style=flat-square)](https://scorecard.dev/viewer/?uri=github.com/pi0trdotsys/Retro-Stamp-Studio)
+[![Release](https://img.shields.io/github/v/release/pi0trdotsys/Retro-Stamp-Studio)](https://github.com/pi0trdotsys/Retro-Stamp-Studio/releases/latest)
+![Android 7+](https://img.shields.io/badge/Android-7%2B-3DDC84?logo=android&logoColor=white)
+[![License](https://img.shields.io/github/license/pi0trdotsys/Retro-Stamp-Studio)](LICENSE)
+[![OpenSSF Scorecard](https://img.shields.io/ossf-scorecard/github.com/pi0trdotsys/Retro-Stamp-Studio?label=scorecard)](https://scorecard.dev/viewer/?uri=github.com/pi0trdotsys/Retro-Stamp-Studio)
+
+[**Download**](https://github.com/pi0trdotsys/Retro-Stamp-Studio/releases/latest) · [Changelog (in Polish)](CHANGELOG.md) · [Report a problem](https://github.com/pi0trdotsys/Retro-Stamp-Studio/issues)
 
 </div>
 
-<br>
+Pick a photo, choose one of fourteen styles and save the picture with a date that looks as if it came from a 1996 point-and-shoot, a VHS
+tape or a boarding pass. The app reads when the photo was taken and fills the date in for you. Everything happens on your device, with no
+account, no server and no watermark.
+
+The app itself is called **LUMA dateback**. It is a single screen that works as an Android app and as a web page, from the same code.
+
+## Screenshots
+
+| Choosing a style | Position, size, colour and saving |
+|:---:|:---:|
+| <img src="docs/screenshots/interface.png" width="300" alt="Top of the screen: a photo of a wet street at dusk with the date '96 12 04 18:52 in orange digits, and below it the list of stamp styles with Orange Quartz selected"> | <img src="docs/screenshots/controls.png" width="300" alt="Rest of the screen: buttons for the position, a size slider, three colours, your own date and time, the photo before and after, the Save to gallery and Share buttons, and the updates card"> |
 
 <div align="center">
-<sub>Upload a photo → pick a style → the shot's own EXIF date is proposed automatically → export a full‑resolution PNG.</sub>
-</div>
 
-<br>
+<img src="docs/screenshots/stamp-gallery.png" width="720" alt="The same photo stamped in six styles: Orange Quartz, VHS and Pixel LCD in the top row, Polaroid, Film Edge and Terminal in the bottom row">
 
----
-
-## 🖼️ Screenshots
-
-<div align="center">
-
-<img src="docs/screenshots/stamp-gallery.png" width="820" alt="The same photo stamped with six of LUMA dateback's retro styles: Orange Quartz, VHS, Polaroid, Pixel LCD, Newsprint, Caller ID">
-
-<sub>Same frame, six of the fourteen styles.</sub>
-
-<br><br>
-
-<img src="docs/screenshots/interface.png" width="340" alt="App controls: position, size, color swatches, and custom date/time pickers">
-
-<sub>Position · size · color · custom date & time.</sub>
+The same photo in six of the fourteen styles
 
 </div>
 
-<br>
+## Features
 
----
+- **Fourteen styles**: from the orange digits of a film camera to a receipt, a telegram and an arcade hi-score, all listed in
+  [Stamp styles](#stamp-styles).
+- **The right date at once**: it comes from the photo itself (EXIF) or, if there is none, from the date of the file, and you can type any
+  other date and time.
+- **Placed the way you like**: six positions, size from ×0.6 to ×3 and three colours: amber, phosphor green and cream.
+- **What you see is what you save**: the preview and the saved file use the same layout code.
+- **Full resolution, no watermark**: you get a PNG in the size of the original photo.
+- **Large photos handled**: files up to 50 MB; a photo over 24 MP or 16,384 px on a side would not fit in the phone's memory, so it is
+  made smaller and the app tells you.
+- **Straight to the gallery**: on Android "Save to gallery" writes to `Pictures/LUMA dateback` and "Share" opens the system share sheet.
+- **Works offline**: the fonts of the stamps come with the app.
+- **Updates from inside the app**: it finds a new version by itself and installs it after you agree, see [Update](#update).
 
-## ✨ Features
+## Getting started
 
-- Fourteen retro stamp styles (see below), all rendered client-side on a `<canvas>` at the photo's native resolution
-- The photo's own EXIF capture date is proposed automatically; custom date/time, position, size and color are adjustable
-- The preview uses the same layout code as the export, so what you see is what you save
-- Full-resolution PNG export with no watermark; photos too large for the phone's memory (over 24 MP or 16,384 px on a side) are scaled down and the app says so
-- On Android, "Save to gallery" writes straight to `Pictures/LUMA dateback` and "Share" opens the system share sheet
-- Works offline: the stamp fonts are bundled with the app
-- Android updates from inside the app: it finds a new release by itself, lists every change since your version and installs it with one tap
-- Runs as a website and as a native Android app from one codebase
-- No accounts, no backend, no analytics
+### Install
 
-## 🧰 Tech stack
+You need Android 7.0 or newer.
 
-React 19, TypeScript, Vite, Tailwind 4 and TanStack Start for the web app; Capacitor 8 (Filesystem, Share) for the Android shell, built with Gradle; GitHub Actions for CI.
+1. Open the [latest release](https://github.com/pi0trdotsys/Retro-Stamp-Studio/releases/latest) on your phone and download the APK file.
+   If there are several files, take the `.apk` without `debug` in its name.
+2. Open the file. If Android asks, allow your browser to install apps.
 
-## 📷 What it is
+To use the app in a browser instead, run it [from source](#build-from-source).
 
-A single, data‑less screen. Fourteen ways to make a photo look like it came from something else - a 1996 point‑and‑shoot, a VHS camcorder, a Game Boy Camera, a wire‑service print, a boarding pass. Everything renders client‑side on a `<canvas>`, at the photo's native resolution, with no watermark and no server in the loop.
+### Update
 
-The same screen ships two ways: as a website, and as a signed native Android app - one design system, one codebase, no logic duplicated.
+From version 1.3.0 the app updates itself. When you open it, at most every 6 hours, it asks GitHub for new versions, shows everything that
+has changed since yours and installs the update after you tap **Zaktualizuj** (Update). It accepts only a file that comes from this
+repository, matches the SHA-256 checksum given by GitHub and has the same signature as the installed app.
 
-<br>
+The **Aktualizacje** (Updates) card at the bottom of the screen shows your version, checks for a new one on demand and opens the history of
+changes. Versions up to 1.2.0 cannot update themselves, so install 1.3.0 by hand once.
 
-## 🏷️ Stamp styles
+### Build from source
 
-| | | |
-|---|---|---|
-| **Orange Quartz** - 7‑segment LCD | **VHS** - PLAY OSD | **Film Edge** - Kodak print |
-| **Polaroid** - handwritten | **Terminal** - EXIF readout | **Digicam** - Y.M.D clean |
-| **Typewriter** - 12h journal | **Pixel LCD** - Game Boy | **Receipt** - thermal print |
-| **Newsprint** - wire photo | **Caller ID** - digital LED | **Boarding Pass** - ticket stub |
-| **Arcade** - hi‑score screen | **Telegram** - STOP‑separated | |
-
-Every style, position, scale, color, and custom date/time is defined in one file - [`src/lib/stamps.ts`](src/lib/stamps.ts).
-
-<br>
-
-## ⚙️ Under the hood
-
-```
-input           →  drag/drop or file capture, EXIF DateTimeOriginal read on upload
-render          →  canvas at native resolution, shared by live preview and export
-export (web)    →  Blob URL → <a download>
-export (native) →  "Save to gallery": MediaStore (Android 10+) · "Share": native Share Sheet
-```
-
-No accounts. No backend. No analytics. The entire product is `src/lib/stamps.ts`, `src/lib/render-stamp.ts`, `src/lib/exif-date.ts`, and one route.
-
-<br>
-
-## 🚀 Getting started
+You need [Bun](https://bun.sh) and Node.js, and for the Android app also JDK 21 and the Android SDK.
 
 ```bash
-npm install
-npm run dev
+git clone https://github.com/pi0trdotsys/Retro-Stamp-Studio.git
+cd Retro-Stamp-Studio
+bun install
+bun run dev         # the web page at http://localhost:8080
+bun run build:apk   # web build, Capacitor sync and a debug APK
 ```
 
-Build the Android APK (Capacitor):
+The APK is written to `android/app/build/outputs/apk/debug/`.
+
+## Stamp styles
+
+| Style | Looks like | Style | Looks like |
+|---|---|---|---|
+| **Orange Quartz** | 7-segment digits of a film camera | **Pixel LCD** | a Game Boy screen |
+| **VHS** | the PLAY display of a video recorder | **Receipt** | a thermal printout |
+| **Film Edge** | the print on the edge of Kodak film | **Newsprint** | the caption of a wire photo |
+| **Polaroid** | a handwritten note | **Caller ID** | a digital LED display |
+| **Terminal** | an EXIF readout | **Boarding Pass** | a ticket stub |
+| **Digicam** | a plain year, month and day | **Arcade** | a hi-score screen |
+| **Typewriter** | a journal with a 12-hour clock | **Telegram** | words separated by STOP |
+
+Every style, position, size, colour and date format is defined in one file: [`src/lib/stamps.ts`](src/lib/stamps.ts).
+
+## How it works
+
+```
+photo            drag and drop or the file picker; the date is read from EXIF DateTimeOriginal
+preview, export  the same layout; the export is drawn on a canvas at the photo's own resolution
+save (web)       a normal download of the PNG file
+save (Android)   "Save to gallery" uses MediaStore (Android 10+), "Share" the system share sheet
+```
+
+On Android 7, 8 and 9 "Save to gallery" opens the share sheet too, because those versions have no such way of saving.
+
+## Privacy
+
+Your photos never leave the device. The app has no accounts, no server and no analytics.
+
+The Android app connects to the internet only to look for its own updates: it asks GitHub for the list of published versions, and
+downloads a new one only after you agree. GitHub then sees your IP address, as with any visit to a website, but gets nothing about you or
+your photos. To install an update, Android asks you to allow installing apps from LUMA dateback.
+
+## Tech stack
+
+- **Web part:** React 19, TypeScript, Vite 8, Tailwind CSS 4, TanStack Start
+- **Stamps:** Canvas 2D, exifr for reading the date, fonts VT323, IBM Plex Mono, Space Mono and Caveat
+- **Android app:** Capacitor 8 (Filesystem and Share), Java for saving to the gallery and for updates, Gradle
+- **Automation:** GitHub Actions for tests, builds and releases
+
+## Development
 
 ```bash
-npm run build:apk        # web build → cap sync → gradlew assembleDebug
+bun run test    # unit tests (Vitest)
+bun run lint
+bun run build
 ```
 
-A signed release build needs a local, git‑ignored `android/keystore.properties` - see [`android/app/build.gradle`](android/app/build.gradle).
-
-To publish a version, raise `versionName` and `versionCode`, add its section to [`CHANGELOG.md`](CHANGELOG.md) and run the [Release](.github/workflows/release.yml) workflow. It needs the signing key in the repository's Actions secrets and refuses a version without a list of changes or with a different key.
-
-<br>
-
-## 🗂️ Structure
-
 ```
-src/lib/stamps.ts        specification — presets, formatting, colors
-src/lib/render-stamp.ts  canvas → PNG blob renderer
-src/lib/exif-date.ts     EXIF capture-date detection
-src/routes/index.tsx     the entire UI
-src/lib/photo.ts         file checks and export size limits
-src/lib/app-update.ts    in-app updates, Android only (native part: android/…/update/)
-apk/                     standalone client build, no SSR — feeds the Capacitor shell
+src/lib/stamps.ts        styles, date formats, colours and the layout of the stamp
+src/lib/render-stamp.ts  photo and stamp drawn on a canvas, saved as PNG
+src/lib/exif-date.ts     the date the photo was taken
+src/lib/photo.ts         file checks and size limits
+src/lib/app-update.ts    updates, Android only (native part: android/…/update/)
+src/routes/index.tsx     the whole interface
+apk/                     separate client-only build for the Android app
 android/                 native Android project
-docs/IMPLEMENTATION.md   architecture notes for contributors
+docs/IMPLEMENTATION.md   the first design notes, in Polish, partly out of date
 ```
 
-<br>
+**Releases.** Raise `versionName` and `versionCode`, add the version to [`CHANGELOG.md`](CHANGELOG.md) and run the
+[Release](.github/workflows/release.yml) workflow. It needs the signing key in the repository's Actions secrets, and stops when the version
+has no list of changes or the key differs from the previous release. To sign a build on your own computer, create the git-ignored file
+`android/keystore.properties` (see [`android/app/build.gradle`](android/app/build.gradle)); without it the release APK stays unsigned.
 
-## 📲 Get the app
+The project was built with [Lovable](https://lovable.dev/projects/5fe479f0-9170-49b5-aa1c-48c6a0394dfc). Changes pushed to `main` sync with
+its editor, so never rewrite the published history.
 
-A signed APK is attached to every [release](https://github.com/pi0trdotsys/Retro-Stamp-Studio/releases/latest).
+## Project status
 
-From version 1.3.0 the Android app updates itself: it checks GitHub for a new release when you open it (at most every 6 hours), shows everything that changed since your version and installs it after you tap "Zaktualizuj". The file has to come from this repository, match GitHub's SHA-256 and carry the same signature as the installed app. Versions up to 1.2.0 have no updater, so 1.3.0 has to be installed by hand once.
+Active. Known limits:
 
-All changes are listed in [`CHANGELOG.md`](CHANGELOG.md) (in Polish).
+- HEIC photos open only on devices that support this format; elsewhere the app asks you to save the photo as JPEG.
+- The labels in the app are in English, but its messages, the updates card and the descriptions of changes are in Polish.
 
-<br>
+## License
 
-## 📌 Project status
-
-Active
-
-## 📄 License
-
-MIT - see [LICENSE](LICENSE).
-
-<br>
-
----
-
-<div align="center">
-<sub>Built with <a href="https://lovable.dev/projects/5fe479f0-9170-49b5-aa1c-48c6a0394dfc">Lovable</a> · engineered with <a href="https://claude.com/claude-code">Claude Code</a></sub>
-</div>
+MIT, see [LICENSE](LICENSE). The bundled fonts are under the SIL Open Font License.
