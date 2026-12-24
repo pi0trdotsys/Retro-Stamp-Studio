@@ -28,7 +28,7 @@ Sama aplikacja nazywa się **LUMA dateback**. To jeden ekran, który z tego same
 
 | Wybór stylu | Położenie, rozmiar, kolor i zapis |
 |:---:|:---:|
-| <img src="docs/screenshots/interface.png" width="300" alt="Góra ekranu: zdjęcie mokrej ulicy o zmierzchu z datą '96 12 04 18:52 w pomarańczowych cyfrach, a pod nim lista stylów z zaznaczonym Orange Quartz"> | <img src="docs/screenshots/controls.png" width="300" alt="Reszta ekranu: przyciski położenia, suwak rozmiaru, trzy kolory, własna data i godzina, zdjęcie przed i po, przyciski Save to gallery i Share oraz karta aktualizacji"> |
+| <img src="docs/screenshots/pl/interface.png" width="300" alt="Góra ekranu: zdjęcie mokrej ulicy o zmierzchu z datą '96 12 04 18:52 w pomarańczowych cyfrach, a pod nim lista stylów z zaznaczonym Orange Quartz"> | <img src="docs/screenshots/pl/controls.png" width="300" alt="Reszta ekranu: przyciski położenia, suwak rozmiaru, trzy kolory, własna data i godzina, zdjęcie przed i po, przyciski Zapisz w galerii i Udostępnij oraz wybór języka"> |
 
 <div align="center">
 
@@ -49,8 +49,9 @@ To samo zdjęcie w sześciu z czternastu stylów
 - **Pełna rozdzielczość, bez znaku wodnego**: dostajesz PNG w rozmiarze oryginalnego zdjęcia.
 - **Duże zdjęcia**: przyjmuje pliki do 50 MB. Zdjęcie powyżej 24 MP lub 16 384 px na bok nie zmieściłoby się w pamięci telefonu, więc
   aplikacja je zmniejsza i o tym informuje.
-- **Prosto do galerii**: na Androidzie „Save to gallery” zapisuje do `Pictures/LUMA dateback`, a „Share” otwiera systemowe udostępnianie.
+- **Prosto do galerii**: na Androidzie „Zapisz w galerii” zapisuje do `Pictures/LUMA dateback`, a „Udostępnij” otwiera systemowe udostępnianie.
 - **Działa bez internetu**: czcionki napisów są częścią aplikacji.
+- **Po polsku i po angielsku**: aplikacja mówi językiem telefonu albo przeglądarki, a na dole ekranu możesz wybrać drugi.
 - **Aktualizacje z wnętrza aplikacji**: sama znajduje nową wersję i instaluje ją za Twoją zgodą, zobacz [Aktualizacja](#aktualizacja).
 
 ## Jak zacząć
@@ -111,10 +112,10 @@ Wszystkie style, położenia, rozmiary, kolory i formaty dat są w jednym pliku:
 zdjęcie           przeciągnięcie pliku albo okno wyboru; data z pola EXIF DateTimeOriginal
 podgląd i zapis   ten sam układ; plik powstaje na elemencie canvas w rozdzielczości zdjęcia
 zapis (strona)    zwykłe pobranie pliku PNG
-zapis (Android)   „Save to gallery” przez MediaStore (Android 10+), „Share” przez systemowe udostępnianie
+zapis (Android)   „Zapisz w galerii” przez MediaStore (Android 10+), „Udostępnij” przez systemowe udostępnianie
 ```
 
-Na Androidzie 7, 8 i 9 „Save to gallery” też otwiera udostępnianie, bo te wersje nie mają takiego sposobu zapisu.
+Na Androidzie 7, 8 i 9 „Zapisz w galerii” też otwiera udostępnianie, bo te wersje nie mają takiego sposobu zapisu.
 
 ## Prywatność
 
@@ -144,6 +145,7 @@ src/lib/stamps.ts        style, formaty dat, kolory i układ napisu
 src/lib/render-stamp.ts  zdjęcie z napisem rysowane na canvasie i zapisane jako PNG
 src/lib/exif-date.ts     data zrobienia zdjęcia
 src/lib/photo.ts         sprawdzanie plików i limity rozmiaru
+src/lib/i18n.ts          wszystkie teksty po polsku i angielsku; test pilnuje, żeby żadnego nie brakowało
 src/lib/app-update.ts    aktualizacje, tylko Android (część natywna: android/…/update/)
 src/routes/index.tsx     cały interfejs
 apk/                     osobna wersja bez serwera, dla aplikacji na Androida
@@ -164,7 +166,7 @@ z jego edytorem, więc nie przepisuj opublikowanej historii.
 Rozwijany. Znane ograniczenia:
 
 - Zdjęcia HEIC otwierają się tylko na urządzeniach, które obsługują ten format; na innych aplikacja prosi o zapisanie zdjęcia jako JPEG.
-- Napisy w aplikacji są po angielsku, a komunikaty, karta aktualizacji i opisy zmian po polsku.
+- Opisy zmian, które aplikacja pokazuje przy aktualizacji, są tylko po polsku.
 
 ## Licencja
 

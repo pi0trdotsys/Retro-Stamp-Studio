@@ -7,6 +7,8 @@
  * wywala się raczej na pamięci niż na wymiarze).
  */
 
+import { tr } from "./language";
+
 /** Twardy limit rozmiaru pliku wejściowego. */
 export const MAX_PHOTO_BYTES = 50 * 1024 * 1024;
 /**
@@ -37,16 +39,16 @@ export function validatePhotoFile(file: Pick<File, "name" | "type" | "size">): P
   // sama deklaracja MIME nie wystarcza — patrzymy też na rozszerzenie.
   const looksLikeImage = file.type.startsWith("image/") || IMAGE_EXTENSIONS.test(file.name);
   if (!looksLikeImage) {
-    return { ok: false, message: "To nie wygląda na zdjęcie. Wybierz plik JPG, PNG lub WebP." };
+    return { ok: false, message: tr("notAPhoto") };
   }
   if (file.size <= 0) {
-    return { ok: false, message: "Plik jest pusty." };
+    return { ok: false, message: tr("emptyFile") };
   }
   if (file.size > MAX_PHOTO_BYTES) {
     const mb = Math.round(file.size / 1024 / 1024);
     return {
       ok: false,
-      message: `Plik ma ${mb} MB — maksimum to ${MAX_PHOTO_BYTES / 1024 / 1024} MB.`,
+      message: tr("fileTooBig", { size: mb, max: MAX_PHOTO_BYTES / 1024 / 1024 }),
     };
   }
   return { ok: true };
@@ -55,9 +57,9 @@ export function validatePhotoFile(file: Pick<File, "name" | "type" | "size">): P
 /** Komunikat, gdy przeglądarka nie potrafi zdekodować wybranego pliku. */
 export function decodeErrorMessage(file: Pick<File, "name" | "type">): string {
   if (isHeic(file)) {
-    return "Format HEIC nie jest obsługiwany na tym urządzeniu. Zapisz zdjęcie jako JPEG i spróbuj ponownie.";
+    return tr("heicUnsupported");
   }
-  return "Nie udało się odczytać tego zdjęcia — plik może być uszkodzony lub w nieobsługiwanym formacie.";
+  return tr("photoUnreadable");
 }
 
 export interface ExportSize {
@@ -77,7 +79,7 @@ export function computeExportSize(
   limits: { maxPixels?: number; maxSide?: number } = {},
 ): ExportSize {
   if (!(width > 0) || !(height > 0)) {
-    throw new RangeError("Zdjęcie ma nieprawidłowe wymiary.");
+    throw new RangeError(tr("badDimensions"));
   }
   const maxPixels = limits.maxPixels ?? MAX_EXPORT_PIXELS;
   const maxSide = limits.maxSide ?? MAX_CANVAS_SIDE;

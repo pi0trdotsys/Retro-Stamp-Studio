@@ -28,7 +28,7 @@ The app itself is called **LUMA dateback**. It is a single screen that works as 
 
 | Choosing a style | Position, size, colour and saving |
 |:---:|:---:|
-| <img src="docs/screenshots/interface.png" width="300" alt="Top of the screen: a photo of a wet street at dusk with the date '96 12 04 18:52 in orange digits, and below it the list of stamp styles with Orange Quartz selected"> | <img src="docs/screenshots/controls.png" width="300" alt="Rest of the screen: buttons for the position, a size slider, three colours, your own date and time, the photo before and after, the Save to gallery and Share buttons, and the updates card"> |
+| <img src="docs/screenshots/interface.png" width="300" alt="Top of the screen: a photo of a wet street at dusk with the date '96 12 04 18:52 in orange digits, and below it the list of stamp styles with Orange Quartz selected"> | <img src="docs/screenshots/controls.png" width="300" alt="Rest of the screen: buttons for the position, a size slider, three colours, your own date and time, the photo before and after, the Save to gallery and Share buttons, and the choice of language"> |
 
 <div align="center">
 
@@ -51,6 +51,7 @@ The same photo in six of the fourteen styles
   made smaller and the app tells you.
 - **Straight to the gallery**: on Android "Save to gallery" writes to `Pictures/LUMA dateback` and "Share" opens the system share sheet.
 - **Works offline**: the fonts of the stamps come with the app.
+- **English and Polish**: the app follows the language of your phone or browser, and you can pick the other one at the bottom of the screen.
 - **Updates from inside the app**: it finds a new version by itself and installs it after you agree, see [Update](#update).
 
 ## Getting started
@@ -68,13 +69,13 @@ To use the app in a browser instead, run it [from source](#build-from-source).
 ### Update
 
 From version 1.3.0 the app updates itself. When you open it, at most every 6 hours, it asks GitHub for new versions, shows everything that
-has changed since yours and installs the update after you tap **Zaktualizuj** (Update). It accepts only a file that comes from this
+has changed since yours and installs the update after you tap **Update**. It accepts only a file that comes from this
 repository, matches the SHA-256 checksum given by GitHub and has the same signature as the installed app.
 
 About once a day the app also checks in the background, even if you never open it, and sends one notification per version, with the list of
-changes and a **Zaktualizuj** (Update) button. A switch in the same card turns the notifications off.
+changes and a **Update** button. A switch in the same card turns the notifications off.
 
-The **Aktualizacje** (Updates) card at the bottom of the screen shows your version, checks for a new one on demand and opens the history of
+The **Updates** card at the bottom of the screen shows your version, checks for a new one on demand and opens the history of
 changes. Versions up to 1.2.0 cannot update themselves, so install 1.3.0 by hand once.
 
 ### Build from source
@@ -144,6 +145,7 @@ src/lib/stamps.ts        styles, date formats, colours and the layout of the sta
 src/lib/render-stamp.ts  photo and stamp drawn on a canvas, saved as PNG
 src/lib/exif-date.ts     the date the photo was taken
 src/lib/photo.ts         file checks and size limits
+src/lib/i18n.ts          all texts in English and Polish; a test checks that none is missing
 src/lib/app-update.ts    updates, Android only (native part: android/…/update/)
 src/routes/index.tsx     the whole interface
 apk/                     separate client-only build for the Android app
@@ -164,7 +166,7 @@ its editor, so never rewrite the published history.
 Active. Known limits:
 
 - HEIC photos open only on devices that support this format; elsewhere the app asks you to save the photo as JPEG.
-- The labels in the app are in English, but its messages, the updates card and the descriptions of changes are in Polish.
+- The descriptions of changes, which the app shows with an update, are only in Polish.
 
 ## License
 

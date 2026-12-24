@@ -4,11 +4,12 @@ Zmiany w aplikacji LUMA dateback na Androida. Najnowsza wersja jest na górze.
 
 ## [1.3.0] - niewydana
 
+- **Po polsku i po angielsku.** Cała aplikacja, z komunikatami i powiadomieniami, jest w obu językach. Język jest taki jak w telefonie, a na dole ekranu możesz wybrać inny. Napisy na zdjęciach zostają bez zmian.
 - **Aktualizacje z wnętrza aplikacji.** LUMA sama sprawdza, czy jest nowa wersja (przy otwarciu, najwyżej co 6 godzin), wypisuje wszystkie zmiany od Twojej wersji i instaluje ją jednym przyciskiem.
 - **Powiadomienie o nowej wersji.** Raz na dobę LUMA sprawdza w tle, czy jest nowa wersja, i wysyła powiadomienie z listą zmian i przyciskiem „Zaktualizuj”. Przełącznik jest w sekcji „Aktualizacje”.
 - **„Co nowego” po aktualizacji.** Ta sama lista jest zawsze dostępna na dole ekranu, przy numerze wersji.
 - **Podgląd zgodny z eksportem.** Położenie, wielkość i krój stempla na ekranie są takie same jak w zapisanym pliku, a podgląd nie przycina już zdjęcia.
-- **Zapis do galerii.** „Save to gallery” zapisuje zdjęcie od razu w `Pictures/LUMA dateback`. „Share” został jako drugi przycisk. Na Androidzie 9 i starszym zapis otwiera okno udostępniania.
+- **Zapis do galerii.** „Zapisz w galerii” zapisuje zdjęcie od razu w `Pictures/LUMA dateback`. „Udostępnij” został jako drugi przycisk. Na Androidzie 9 i starszym zapis otwiera okno udostępniania.
 - **Duże zdjęcia.** Eksport powyżej 24 MP albo 16 384 px na bok jest pomniejszany, żeby zmieścił się w pamięci. Aplikacja o tym informuje.
 - **Nowy ekran startowy:** ostrość, migawka i data wypalona na zdjęciu. Na dole jest znak NullPointer Studio.
 - **Czytelne komunikaty** przy plikach HEIC, większych niż 50 MB i takich, które nie są zdjęciami.

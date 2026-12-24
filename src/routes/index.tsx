@@ -20,35 +20,26 @@ import {
   type StampPosition,
   type StampStyleId,
 } from "@/lib/stamps";
-import { renderStamp } from "@/lib/render-stamp";
+import type { TextKey } from "@/lib/i18n";
+import { StampRenderError, renderStamp } from "@/lib/render-stamp";
 import { readCaptureDate, toDateInputValue, toTimeInputValue } from "@/lib/exif-date";
 import { computeExportSize, decodeErrorMessage, validatePhotoFile } from "@/lib/photo";
+import { tr, useLanguage } from "@/lib/language";
+import { LanguageSwitch } from "@/components/language-switch";
 import { useElementSize } from "@/hooks/use-element-size";
 import heroPhoto from "@/assets/hero-photo.jpg";
 
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: "LUMA dateback — retro timestampy na zdjęciach" },
-      {
-        name: "description",
-        content:
-          "Wypal retro stemple daty na zdjęciach: orange quartz, VHS PLAY OSD, film edge, Polaroid hand, terminal EXIF. Eksport PNG w pełnej rozdzielczości.",
-      },
-      { property: "og:title", content: "LUMA dateback — retro timestampy na zdjęciach" },
-      {
-        property: "og:description",
-        content:
-          "Wypal retro stemple daty na zdjęciach: orange quartz, VHS PLAY OSD, film edge, Polaroid hand, terminal EXIF.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
   component: Index,
 });
 
 const POSITIONS: StampPosition[] = ["TL", "TR", "BL", "BR", "CT", "CB"];
+
+const COLOR_NAMES = {
+  amber: "colorAmber",
+  phosphor: "colorPhosphor",
+  cream: "colorCream",
+} as const satisfies Record<StampColor, TextKey>;
 
 /** Kolor swatcha w kafelku presetu (b) — zawsze ten sam, niezależnie od aktualnie wybranego koloru stempla. */
 const PRESET_SWATCH_COLOR: Record<StampStyleId, string> = {
@@ -162,12 +153,21 @@ function StampedFrame({
   );
 }
 
+/** Własne błędy mają treść w języku aplikacji; cudze (Capacitor, przeglądarka) są po angielsku, więc idą w nawiasie. */
+function describeError(error: unknown): string {
+  if (error instanceof StampRenderError || error instanceof RangeError) return error.message;
+  const details = error instanceof Error && error.message ? ` (${error.message})` : "";
+  return tr("tryAgainNow") + details;
+}
+
 type ExportAction = "download" | "save" | "share";
 
 // Exported (not just used as the route's `component`) so the standalone
 // Capacitor/APK entry (apk/main.tsx) can render the exact same screen
 // client-side, with no TanStack Router/Start involved.
 export function Index() {
+  // Komunikaty powstają poza renderem, więc biorą język z chwili pokazania (importowane `tr`).
+  const { language, tr: text } = useLanguage();
   const [config, setConfig] = useState<StampConfig>(DEFAULT_STAMP);
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
   const [photoName, setPhotoName] = useState("IMG_0014.jpg");
@@ -191,7 +191,7 @@ export function Index() {
   const loadFile = useCallback((file: File) => {
     const check = validatePhotoFile(file);
     if (!check.ok) {
-      toast.error("Nie można wczytać pliku", { description: check.message });
+      toast.error(tr("cannotLoadFile"), { description: check.message });
       return;
     }
 
@@ -202,7 +202,7 @@ export function Index() {
     probe.onload = () => {
       if (!probe.naturalWidth || !probe.naturalHeight) {
         URL.revokeObjectURL(url);
-        toast.error("Nie udało się wczytać zdjęcia", { description: decodeErrorMessage(file) });
+        toast.error(tr("photoNotLoaded"), { description: decodeErrorMessage(file) });
         return;
       }
       setPhotoUrl(url);
@@ -211,8 +211,8 @@ export function Index() {
 
       const out = computeExportSize(probe.naturalWidth, probe.naturalHeight);
       if (out.scaled) {
-        toast.info("Duże zdjęcie", {
-          description: `Eksport zostanie pomniejszony do ${out.width}×${out.height}, żeby zmieścił się w pamięci.`,
+        toast.info(tr("bigPhoto"), {
+          description: tr("bigPhotoDetails", { size: `${out.width}×${out.height}` }),
         });
       }
 
@@ -230,7 +230,7 @@ export function Index() {
     };
     probe.onerror = () => {
       URL.revokeObjectURL(url);
-      toast.error("Nie udało się wczytać zdjęcia", { description: decodeErrorMessage(file) });
+      toast.error(tr("photoNotLoaded"), { description: decodeErrorMessage(file) });
     };
     probe.src = url;
   }, []);
@@ -260,7 +260,7 @@ export function Index() {
       try {
         const { blob, width, height, scaled } = await renderStamp(source, config);
         const fileName = photoName.replace(/\.[^.]+$/, "") + "_stamped.png";
-        const detail = `${width}×${height}${scaled ? " (pomniejszone)" : ""}`;
+        const detail = `${width}×${height}${scaled ? ` ${tr("scaled")}` : ""}`;
 
         if (action === "download") {
           const url = URL.createObjectURL(blob);
@@ -271,7 +271,7 @@ export function Index() {
           link.click();
           link.remove();
           URL.revokeObjectURL(url);
-          toast.success("Zdjęcie wyeksportowane", { description: `${fileName} · ${detail}` });
+          toast.success(tr("exported"), { description: `${fileName} · ${detail}` });
           return;
         }
 
@@ -284,12 +284,12 @@ export function Index() {
         if (action === "save") {
           const outcome = await saveToGallery(uri, fileName);
           if (outcome === "saved") {
-            toast.success("Zapisano w galerii", {
+            toast.success(tr("saved"), {
               description: `Pictures/LUMA dateback · ${detail}`,
             });
           } else {
-            toast.info("Ten Android nie pozwala zapisać do galerii", {
-              description: "Otwieram udostępnianie.",
+            toast.info(tr("galleryUnsupported"), {
+              description: tr("openingShare"),
             });
             await shareFile(uri);
           }
@@ -298,8 +298,8 @@ export function Index() {
         }
       } catch (error) {
         console.error(error);
-        toast.error("Eksport się nie powiódł", {
-          description: error instanceof Error ? error.message : "Spróbuj ponownie.",
+        toast.error(tr("exportFailed"), {
+          description: describeError(error),
         });
       } finally {
         setBusy(null);
@@ -340,8 +340,8 @@ export function Index() {
       >
         {/* (a) source */}
         <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.15em] text-cam-dim pt-3 animate-rise">
-          <span>(a) SOURCE</span>
-          <span className="text-cam-phosphor">FRAME 001</span>
+          <span>{text("source")}</span>
+          <span className="text-cam-phosphor">{text("frame")}</span>
         </div>
 
         {/* hero canvas */}
@@ -366,11 +366,7 @@ export function Index() {
             >
               <StampedFrame
                 src={photoUrl ?? heroPhoto}
-                alt={
-                  photoUrl
-                    ? "Wgrane zdjęcie z nałożonym stemplem"
-                    : "Przykładowe zdjęcie ulicy w deszczu z nałożonym retro stemplem daty"
-                }
+                alt={photoUrl ? text("altUploaded") : text("altSample")}
                 ratio={ratio}
                 config={config}
                 decorate
@@ -389,10 +385,10 @@ export function Index() {
             <span className="size-2 rounded-full bg-cam-amber animate-stampglow" />
             <span className="text-[11px] text-cam-dim">
               <span className="text-cam-cream">{photoName}</span> · {photoSize.width}×
-              {photoSize.height} · <span className="text-cam-amber">STAMPED</span>
+              {photoSize.height} · <span className="text-cam-amber">{text("stamped")}</span>
             </span>
             <span className="ml-auto text-[10px] uppercase tracking-[0.15em] text-cam-dim">
-              drop / capture
+              {text("dropOrCapture")}
             </span>
           </button>
           <input
@@ -411,9 +407,9 @@ export function Index() {
 
         {/* (b) film-strip presets */}
         <div className="flex items-center justify-between pt-2 text-[10px] uppercase tracking-[0.15em] text-cam-dim">
-          <span>(b) STAMP STYLE</span>
+          <span>{text("stampStyle")}</span>
           <span className="text-cam-phosphor">
-            {STAMP_PRESETS.length.toString().padStart(2, "0")} LOADED
+            {text("stylesLoaded", { n: STAMP_PRESETS.length.toString().padStart(2, "0") })}
           </span>
         </div>
         <section className="flex gap-2 -mx-4 px-4 overflow-x-auto pb-1">
@@ -468,17 +464,20 @@ export function Index() {
 
         {/* (c) control tray */}
         <div className="flex items-center justify-between pt-2 text-[10px] uppercase tracking-[0.15em] text-cam-dim">
-          <span>(c) CONTROLS</span>
+          <span>{text("controls")}</span>
         </div>
         <section className="rounded-[10px] bg-cam-panel ring-1 ring-cam-line p-3 space-y-3 animate-rise [animation-delay:200ms]">
           <div className="grid grid-cols-3 gap-2">
             <div>
-              <p className="text-[10px] uppercase tracking-[0.15em] text-cam-dim mb-1">Position</p>
+              <p className="text-[10px] uppercase tracking-[0.15em] text-cam-dim mb-1">
+                {text("position")}
+              </p>
               <div className="grid grid-cols-3 gap-1">
                 {POSITIONS.map((pos) => (
                   <button
                     key={pos}
                     type="button"
+                    aria-label={text(`position${pos}`)}
                     onClick={() => set("position", pos)}
                     className={`py-1.5 text-[11px] rounded cursor-pointer ${
                       config.position === pos
@@ -486,15 +485,18 @@ export function Index() {
                         : "ring-1 ring-cam-line text-cam-dim"
                     }`}
                   >
-                    {pos}
+                    {text(`short${pos}`)}
                   </button>
                 ))}
               </div>
             </div>
             <div>
-              <p className="text-[10px] uppercase tracking-[0.15em] text-cam-dim mb-1">Size</p>
+              <p className="text-[10px] uppercase tracking-[0.15em] text-cam-dim mb-1">
+                {text("size")}
+              </p>
               <input
                 type="range"
+                aria-label={text("size")}
                 min={0.6}
                 max={3}
                 step={0.1}
@@ -502,16 +504,24 @@ export function Index() {
                 onChange={(e) => set("scale", Number(e.target.value))}
                 className="w-full accent-cam-amber h-1 cursor-pointer"
               />
-              <p className="text-[10px] text-cam-amber mt-1">× {config.scale.toFixed(1)}</p>
+              <p className="text-[10px] text-cam-amber mt-1">
+                ×{" "}
+                {config.scale.toLocaleString(language, {
+                  minimumFractionDigits: 1,
+                  maximumFractionDigits: 1,
+                })}
+              </p>
             </div>
             <div>
-              <p className="text-[10px] uppercase tracking-[0.15em] text-cam-dim mb-1">Color</p>
+              <p className="text-[10px] uppercase tracking-[0.15em] text-cam-dim mb-1">
+                {text("color")}
+              </p>
               <div className="flex gap-1.5">
                 {(Object.keys(STAMP_COLORS) as StampColor[]).map((c) => (
                   <button
                     key={c}
                     type="button"
-                    aria-label={`Kolor ${c}`}
+                    aria-label={text(COLOR_NAMES[c])}
                     onClick={() => set("color", c)}
                     className={`size-5 rounded cursor-pointer ${
                       config.color === c ? "ring-2 ring-cam-cream/60" : ""
@@ -525,17 +535,19 @@ export function Index() {
           {/* custom date */}
           <div className="pt-1 border-t border-cam-line">
             <p className="text-[10px] uppercase tracking-[0.15em] text-cam-dim mb-1.5">
-              Custom date / time
+              {text("customDate")}
             </p>
             <div className="flex gap-2 flex-wrap">
               <input
                 type="date"
+                aria-label={text("date")}
                 value={config.date}
                 onChange={(e) => set("date", e.target.value)}
                 className="flex-1 min-w-0 bg-background ring-1 ring-cam-line rounded px-2 py-2 text-[12px] text-cam-cream [color-scheme:dark]"
               />
               <input
                 type="time"
+                aria-label={text("time")}
                 value={config.time}
                 onChange={(e) => set("time", e.target.value)}
                 className="w-24 bg-background ring-1 ring-cam-line rounded px-2 py-2 text-[12px] text-cam-cream [color-scheme:dark]"
@@ -547,17 +559,17 @@ export function Index() {
         {/* (d) export */}
         <section className="animate-rise [animation-delay:280ms]">
           <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.15em] text-cam-dim mb-1.5">
-            <span>(d) EXPORT PREVIEW</span>
+            <span>{text("exportPreview")}</span>
             <span>
-              <span className="text-cam-dim">BEFORE</span> /{" "}
-              <span className="text-cam-amber">AFTER</span>
+              <span className="text-cam-dim">{text("before")}</span> /{" "}
+              <span className="text-cam-amber">{text("after")}</span>
             </span>
           </div>
           <div className="grid grid-cols-2 gap-2">
             <div className="rounded-[8px] overflow-hidden ring-1 ring-cam-line">
               <StampedFrame
                 src={photoUrl ?? heroPhoto}
-                alt="Zdjęcie przed nałożeniem stempla"
+                alt={text("altBefore")}
                 ratio={ratio}
                 config={config}
                 stamp={false}
@@ -566,7 +578,7 @@ export function Index() {
             <div className="rounded-[8px] overflow-hidden ring-1 ring-cam-amber">
               <StampedFrame
                 src={photoUrl ?? heroPhoto}
-                alt="Zdjęcie po nałożeniu stempla"
+                alt={text("altAfter")}
                 ratio={ratio}
                 config={config}
               />
@@ -581,7 +593,7 @@ export function Index() {
                 disabled={busy !== null}
                 className="mt-3 w-full py-3 rounded-[8px] bg-cam-amber text-cam-bg font-display font-bold text-sm uppercase tracking-[0.1em] cursor-pointer hover:brightness-110 transition disabled:cursor-wait disabled:opacity-70"
               >
-                {busy === "save" ? "Saving…" : "Save to gallery"}
+                {busy === "save" ? text("saving") : text("save")}
               </button>
               <button
                 type="button"
@@ -589,7 +601,7 @@ export function Index() {
                 disabled={busy !== null}
                 className="mt-2 w-full py-2.5 rounded-[8px] ring-1 ring-cam-line text-cam-cream font-display font-bold text-xs uppercase tracking-[0.1em] cursor-pointer hover:ring-cam-amber transition disabled:cursor-wait disabled:opacity-70"
               >
-                {busy === "share" ? "Sharing…" : "Share"}
+                {busy === "share" ? text("sharing") : text("share")}
               </button>
             </>
           ) : (
@@ -599,14 +611,24 @@ export function Index() {
               disabled={busy !== null}
               className="mt-3 w-full py-3 rounded-[8px] bg-cam-amber text-cam-bg font-display font-bold text-sm uppercase tracking-[0.1em] cursor-pointer hover:brightness-110 transition disabled:cursor-wait disabled:opacity-70"
             >
-              {busy === "download" ? "Exporting…" : "Export stamped photo"}
+              {busy === "download" ? text("exporting") : text("export")}
             </button>
           )}
           <p className="mt-2 text-center text-[10px] uppercase tracking-[0.15em] text-cam-dim">
             PNG · {exportSize.width}×{exportSize.height}
-            {exportSize.scaled ? ` (scaled from ${photoSize.width}×${photoSize.height})` : ""} · no
-            watermark
+            {exportSize.scaled
+              ? ` ${text("scaledFrom", { size: `${photoSize.width}×${photoSize.height}` })}`
+              : ""}{" "}
+            · {text("noWatermark")}
           </p>
+        </section>
+
+        {/* (e) language */}
+        <section className="space-y-1.5 pt-2">
+          <p className="text-[10px] uppercase tracking-[0.15em] text-cam-dim">
+            {text("languageSection")}
+          </p>
+          <LanguageSwitch />
         </section>
       </main>
     </div>

@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
+import { showLanguage } from "./language";
 import {
   MAX_CANVAS_SIDE,
   MAX_EXPORT_PIXELS,
@@ -8,6 +9,8 @@ import {
   isHeic,
   validatePhotoFile,
 } from "./photo";
+
+beforeAll(() => showLanguage("pl"));
 
 const file = (name: string, type: string, size = 1024) => ({ name, type, size });
 

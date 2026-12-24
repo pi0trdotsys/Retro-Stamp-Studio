@@ -4,6 +4,8 @@
  * strona webowa (SSR) nigdy nie dotyka Capacitora.
  */
 
+import { tr } from "./language";
+
 export type SaveOutcome = "saved" | "unsupported";
 export type ShareOutcome = "shared" | "dismissed";
 
@@ -45,8 +47,8 @@ export async function saveToGallery(uri: string, fileName: string): Promise<Save
 export async function shareFile(uri: string): Promise<ShareOutcome> {
   const { Share } = await import("@capacitor/share");
   const options = {
-    title: "Zapisz stemplowane zdjęcie",
-    dialogTitle: "Zapisz lub udostępnij zdjęcie",
+    title: tr("shareTitle"),
+    dialogTitle: tr("shareDialog"),
     files: [uri],
   };
 
