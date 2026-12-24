@@ -9,9 +9,11 @@ Zmiany w aplikacji LUMA dateback na Androida. Najnowsza wersja jest na górze.
 - **Podgląd zgodny z eksportem.** Położenie, wielkość i krój stempla na ekranie są takie same jak w zapisanym pliku, a podgląd nie przycina już zdjęcia.
 - **Zapis do galerii.** „Save to gallery” zapisuje zdjęcie od razu w `Pictures/LUMA dateback`. „Share” został jako drugi przycisk. Na Androidzie 9 i starszym zapis otwiera okno udostępniania.
 - **Duże zdjęcia.** Eksport powyżej 24 MP albo 16 384 px na bok jest pomniejszany, żeby zmieścił się w pamięci. Aplikacja o tym informuje.
+- **Nowy ekran startowy:** ostrość, migawka i data wypalona na zdjęciu. Na dole jest znak NullPointer Studio.
 - **Czytelne komunikaty** przy plikach HEIC, większych niż 50 MB i takich, które nie są zdjęciami.
 - **Stemple bez internetu.** Kroje pisma są częścią aplikacji, więc wyglądają tak samo bez sieci.
 - Poprawka: zamknięte okno udostępniania nie otwiera się ponownie.
+- Poprawka: gdy telefon jest w jasnym trybie, zegar i ikony na górze są białe, więc widać je na ciemnym tle aplikacji.
 - Poprawka: style Newsprint i Telegram nie zamykają aplikacji przy niepoprawnym miesiącu.
 
 ## [1.2.0] - 2026-08-30

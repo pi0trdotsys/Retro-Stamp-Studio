@@ -11,6 +11,7 @@ public class MainActivity extends BridgeActivity {
         // Wtyczki lokalne trzeba zarejestrować PRZED super.onCreate().
         registerPlugin(GallerySavePlugin.class);
         registerPlugin(AppUpdatePlugin.class);
+        AppSplash.show(this);
         super.onCreate(savedInstanceState);
     }
 }
