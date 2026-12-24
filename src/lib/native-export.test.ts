@@ -10,8 +10,10 @@ vi.mock("./gallery-save", () => ({
 }));
 
 const { saveToGallery, shareFile } = await import("./native-export");
+const { showLanguage } = await import("./language");
 
 beforeEach(() => {
+  showLanguage("pl");
   vi.useFakeTimers();
   vi.setSystemTime(new Date("2026-01-01T00:00:00Z"));
   share.mockReset();

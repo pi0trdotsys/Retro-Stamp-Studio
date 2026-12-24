@@ -7,7 +7,8 @@
  * bajtów — wtedy każdy kawałek koduje się do base64 bez paddingu i da się je
  * po prostu skleić.
  */
-import { blobToBase64 } from "./render-stamp";
+import { tr } from "./language";
+import { StampRenderError, blobToBase64 } from "./render-stamp";
 
 export const CHUNK_BYTES = 3 * 1024 * 1024;
 
@@ -29,6 +30,6 @@ export async function writeBlobToCache(blob: Blob, fileName: string): Promise<st
       await Filesystem.appendFile({ path: fileName, data, directory: Directory.Cache });
     }
   }
-  if (!uri) throw new Error("Wyeksportowany plik jest pusty.");
+  if (!uri) throw new StampRenderError(tr("exportEmpty"));
   return uri;
 }

@@ -6,6 +6,7 @@
  * pamięci przy dużych zdjęciach, i to właśnie Blob jest tym, co potem trafia
  * albo do `<a download>` (web), albo do Filesystem+Share (Capacitor/native).
  */
+import { tr } from "./language";
 import { computeExportSize } from "./photo";
 import {
   canvasFontFor,
@@ -43,7 +44,7 @@ export async function renderStamp(
   config: StampConfig,
 ): Promise<RenderedStamp> {
   if (!source.naturalWidth || !source.naturalHeight) {
-    throw new StampRenderError("Zdjęcie źródłowe nie jest jeszcze załadowane.");
+    throw new StampRenderError(tr("sourceNotLoaded"));
   }
 
   const { width, height, scaled } = computeExportSize(source.naturalWidth, source.naturalHeight);
@@ -65,7 +66,7 @@ export async function renderStamp(
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext("2d");
-  if (!ctx) throw new StampRenderError("Canvas 2D nie jest dostępny w tej przeglądarce.");
+  if (!ctx) throw new StampRenderError(tr("noCanvas"));
 
   ctx.imageSmoothingQuality = "high";
   ctx.drawImage(source, 0, 0, width, height);
@@ -88,9 +89,7 @@ export async function renderStamp(
 
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
   if (!blob) {
-    throw new StampRenderError(
-      "Nie udało się wyeksportować obrazu (canvas.toBlob zwrócił null) — zdjęcie może być za duże.",
-    );
+    throw new StampRenderError(tr("canvasFailed"));
   }
   return { blob, width, height, scaled };
 }
@@ -102,13 +101,12 @@ export function blobToBase64(blob: Blob): Promise<string> {
     reader.onloadend = () => {
       const result = reader.result;
       if (typeof result !== "string") {
-        reject(new StampRenderError("Nie udało się odczytać wyeksportowanego obrazu."));
+        reject(new StampRenderError(tr("exportUnreadable")));
         return;
       }
       resolve(result.slice(result.indexOf(",") + 1));
     };
-    reader.onerror = () =>
-      reject(reader.error ?? new StampRenderError("Odczyt Blob nie powiódł się."));
+    reader.onerror = () => reject(reader.error ?? new StampRenderError(tr("blobFailed")));
     reader.readAsDataURL(blob);
   });
 }

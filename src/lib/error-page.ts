@@ -1,9 +1,12 @@
-export function renderErrorPage(): string {
+import { translate, type Language, type TextKey } from "./i18n";
+
+export function renderErrorPage(language: Language): string {
+  const text = (key: TextKey) => translate(language, key);
   return `<!doctype html>
-<html lang="en">
+<html lang="${language}">
   <head>
     <meta charset="utf-8" />
-    <title>This page didn't load</title>
+    <title>${text("loadFailed")}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <style>
       body { font: 15px/1.5 system-ui, -apple-system, sans-serif; background: #fafafa; color: #111; display: grid; place-items: center; min-height: 100vh; margin: 0; padding: 1.5rem; }
@@ -18,11 +21,11 @@ export function renderErrorPage(): string {
   </head>
   <body>
     <div class="card">
-      <h1>This page didn't load</h1>
-      <p>Something went wrong on our end. You can try refreshing or head back home.</p>
+      <h1>${text("loadFailed")}</h1>
+      <p>${text("loadFailedDetails")}</p>
       <div class="actions">
-        <button class="primary" onclick="location.reload()">Try again</button>
-        <a class="secondary" href="/">Go home</a>
+        <button class="primary" onclick="location.reload()">${text("tryAgain")}</button>
+        <a class="secondary" href="/">${text("goHome")}</a>
       </div>
     </div>
   </body>
