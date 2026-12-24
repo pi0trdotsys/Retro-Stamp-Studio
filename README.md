@@ -110,6 +110,8 @@ npm run build:apk        # web build → cap sync → gradlew assembleDebug
 
 A signed release build needs a local, git‑ignored `android/keystore.properties` - see [`android/app/build.gradle`](android/app/build.gradle).
 
+To publish a version, raise `versionName` and `versionCode`, add its section to [`CHANGELOG.md`](CHANGELOG.md) and run the [Release](.github/workflows/release.yml) workflow. It needs the signing key in the repository's Actions secrets and refuses a version without a list of changes or with a different key.
+
 <br>
 
 ## 🗂️ Structure
@@ -128,7 +130,7 @@ docs/IMPLEMENTATION.md   architecture notes for contributors
 
 ## 📲 Get the app
 
-Signed APKs and the Play Store `.aab` are attached to every [release](https://github.com/pi0trdotsys/Retro-Stamp-Studio/releases/latest).
+A signed APK is attached to every [release](https://github.com/pi0trdotsys/Retro-Stamp-Studio/releases/latest).
 
 <br>
 
