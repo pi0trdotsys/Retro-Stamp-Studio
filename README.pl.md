@@ -166,7 +166,7 @@ z jego edytorem, więc nie przepisuj opublikowanej historii.
 Rozwijany. Znane ograniczenia:
 
 - Zdjęcia HEIC otwierają się tylko na urządzeniach, które obsługują ten format; na innych aplikacja prosi o zapisanie zdjęcia jako JPEG.
-- Opisy zmian, które aplikacja pokazuje przy aktualizacji, są tylko po polsku.
+- Opisy zmian, które aplikacja pokazuje przy aktualizacji, do wersji 1.2.0 są tylko po polsku.
 
 ## Licencja
 

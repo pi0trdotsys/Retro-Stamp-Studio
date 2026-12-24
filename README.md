@@ -166,7 +166,7 @@ its editor, so never rewrite the published history.
 Active. Known limits:
 
 - HEIC photos open only on devices that support this format; elsewhere the app asks you to save the photo as JPEG.
-- The descriptions of changes, which the app shows with an update, are only in Polish.
+- The descriptions of changes, which the app shows with an update, are only in Polish up to version 1.2.0.
 
 ## License
 
