@@ -71,6 +71,9 @@ From version 1.3.0 the app updates itself. When you open it, at most every 6 hou
 has changed since yours and installs the update after you tap **Zaktualizuj** (Update). It accepts only a file that comes from this
 repository, matches the SHA-256 checksum given by GitHub and has the same signature as the installed app.
 
+About once a day the app also checks in the background, even if you never open it, and sends one notification per version, with the list of
+changes and a **Zaktualizuj** (Update) button. A switch in the same card turns the notifications off.
+
 The **Aktualizacje** (Updates) card at the bottom of the screen shows your version, checks for a new one on demand and opens the history of
 changes. Versions up to 1.2.0 cannot update themselves, so install 1.3.0 by hand once.
 

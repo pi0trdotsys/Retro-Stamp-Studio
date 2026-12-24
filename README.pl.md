@@ -71,6 +71,9 @@ Od wersji 1.3.0 aplikacja aktualizuje się sama. Po otwarciu, najwyżej co 6 god
 zmieniło się od Twojej, i instaluje aktualizację, gdy dotkniesz **Zaktualizuj**. Przyjmuje tylko plik, który pochodzi z tego repozytorium,
 zgadza się z sumą SHA-256 podaną przez GitHuba i ma ten sam podpis co zainstalowana aplikacja.
 
+Raz na dobę sprawdza też w tle, także gdy nikt jej nie otwiera, i wysyła jedno powiadomienie na wersję: z listą zmian i przyciskiem
+**Zaktualizuj**. Powiadomienia wyłączysz przełącznikiem w tej samej karcie.
+
 Karta **Aktualizacje** na dole ekranu pokazuje Twoją wersję, sprawdza na żądanie, czy jest nowa, i otwiera historię zmian. Wersje do 1.2.0
 nie umieją się aktualizować, więc 1.3.0 trzeba raz zainstalować ręcznie.
 

@@ -5,6 +5,7 @@ Zmiany w aplikacji LUMA dateback na Androida. Najnowsza wersja jest na górze.
 ## [1.3.0] - niewydana
 
 - **Aktualizacje z wnętrza aplikacji.** LUMA sama sprawdza, czy jest nowa wersja (przy otwarciu, najwyżej co 6 godzin), wypisuje wszystkie zmiany od Twojej wersji i instaluje ją jednym przyciskiem.
+- **Powiadomienie o nowej wersji.** Raz na dobę LUMA sprawdza w tle, czy jest nowa wersja, i wysyła powiadomienie z listą zmian i przyciskiem „Zaktualizuj”. Przełącznik jest w sekcji „Aktualizacje”.
 - **„Co nowego” po aktualizacji.** Ta sama lista jest zawsze dostępna na dole ekranu, przy numerze wersji.
 - **Podgląd zgodny z eksportem.** Położenie, wielkość i krój stempla na ekranie są takie same jak w zapisanym pliku, a podgląd nie przycina już zdjęcia.
 - **Zapis do galerii.** „Save to gallery” zapisuje zdjęcie od razu w `Pictures/LUMA dateback`. „Share” został jako drugi przycisk. Na Androidzie 9 i starszym zapis otwiera okno udostępniania.

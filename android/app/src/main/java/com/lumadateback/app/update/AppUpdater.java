@@ -52,7 +52,8 @@ import java.util.concurrent.Executors;
  * app in a newer version and be signed with the same key as the installed one (Android checks the key again).
  *
  * <p>Use: {@link #start} once from onCreate; the screen follows {@link #listen} and calls {@link #check},
- * {@link #update} and {@link #later}. All public methods are for the main thread.
+ * {@link #update} and {@link #later}. All public methods are for the main thread. {@link UpdateNotice} looks for new
+ * versions while nobody has the app open.
  */
 public final class AppUpdater {
     public static final String REPO = "pi0trdotsys/Retro-Stamp-Studio";
@@ -73,7 +74,7 @@ public final class AppUpdater {
 
     public enum Phase { IDLE, CHECKING, UP_TO_DATE, AVAILABLE, DOWNLOADING, INSTALLING, FAILED }
 
-    public enum Problem { OFFLINE, LIMIT, SERVER, DAMAGED, OTHER_APP, NOT_NEWER, OTHER_KEY, NO_SPACE, CANCELLED, REFUSED }
+    public enum Problem { OFFLINE, LIMIT, SERVER, DAMAGED, OTHER_APP, NOT_NEWER, OTHER_KEY, NO_SPACE, CANCELLED, BUSY, REFUSED }
 
     /** What the update screen shows. */
     public static final class State {
@@ -123,7 +124,10 @@ public final class AppUpdater {
 
     private static State state = new State(Phase.IDLE, null, Collections.<UpdateFeed.Release>emptyList(), -1, null);
     private static boolean started;
-    private static boolean busy;
+    private static volatile boolean busy;
+    private static volatile int visible;
+    /** The user has come from the notification and the update screen has not opened yet. */
+    private static boolean openAsked;
     /** Android's confirmation window, kept so that the button can open it again. */
     private static Intent confirmation;
 
@@ -135,19 +139,26 @@ public final class AppUpdater {
     public static void start(Application app) {
         if (started) return;
         started = true;
+        WORKER.execute(() -> {
+            UpdateNotice.schedule(app);
+            if (fromCache(app).release == null) UpdateNotice.clear(app);
+        });
         app.registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
-            private int visible;
-
             @Override public void onActivityStarted(Activity a) {
-                if (visible++ == 0) onForeground(app);
+                if (a instanceof UpdateOpenActivity) return;
+                visible = visible + 1;
+                if (visible == 1) onForeground(app);
             }
 
             @Override public void onActivityStopped(Activity a) {
-                if (visible > 0) visible--;
+                if (visible > 0 && !(a instanceof UpdateOpenActivity)) visible = visible - 1;
+            }
+
+            @Override public void onActivityResumed(Activity a) {
+                refresh(); // back from Android's question or settings, where the notifications may have been allowed
             }
 
             @Override public void onActivityCreated(Activity a, Bundle b) {}
-            @Override public void onActivityResumed(Activity a) {}
             @Override public void onActivityPaused(Activity a) {}
             @Override public void onActivitySaveInstanceState(Activity a, Bundle b) {}
             @Override public void onActivityDestroyed(Activity a) {}
@@ -171,7 +182,37 @@ public final class AppUpdater {
     /** Set while something must not be interrupted (an alarm, a recording): the app then offers and installs nothing. */
     public static void setBusy(boolean value) {
         busy = value;
-        set(state);
+        State s = state;
+        set(!value && s.problem == Problem.BUSY ? s.with(Phase.AVAILABLE, -1) : s);
+    }
+
+    static boolean busy() {
+        return busy;
+    }
+
+    /** Whether the app is on the screen now. */
+    static boolean inUse() {
+        return visible > 0;
+    }
+
+    /** True after the user pressed the notification: open the update screen, then call {@link #openDone}. */
+    public static boolean openAsked() {
+        return openAsked;
+    }
+
+    public static void openDone() {
+        if (!openAsked) return;
+        openAsked = false;
+        refresh();
+    }
+
+    /** From the notification: the update screen opens and, after "Update", the download starts at once. */
+    static void openFromNotice(Context c, boolean install) {
+        openAsked = true;
+        if (!state.working()) set(fromCache(c.getApplicationContext()));
+        else refresh();
+        if (state.release == null) check(c);
+        else if (install) update(c);
     }
 
     /** The "check for updates" button. */
@@ -194,7 +235,12 @@ public final class AppUpdater {
         Context app = c.getApplicationContext();
         State s = state;
         if (s.phase == Phase.INSTALLING && confirmation != null) openConfirmation(app);
-        if (s.release == null || s.working() || busy) return;
+        if (s.release == null || s.working()) return;
+        UpdateNotice.remember(app, s.release.version);
+        if (busy) {
+            set(new State(Phase.FAILED, s.release, s.changes, -1, Problem.BUSY));
+            return;
+        }
         set(s.with(Phase.DOWNLOADING, 0));
         WORKER.execute(() -> {
             File apk = new File(app.getCacheDir(), "app-update.apk");
@@ -202,6 +248,7 @@ public final class AppUpdater {
                 download(app, s, apk);
                 Problem problem = verify(app, apk);
                 if (problem != null) throw new Refused(problem);
+                if (busy) throw new Refused(Problem.BUSY); // it has started while the file was coming down
                 post(s.with(Phase.INSTALLING, -1));
                 install(app, apk);
             } catch (IOException e) {
@@ -218,6 +265,8 @@ public final class AppUpdater {
     public static void later(Context c) {
         if (state.release == null) return;
         prefs(c).edit().putString(KEY_LATER, state.release.version).putLong(KEY_LATER_AT, System.currentTimeMillis()).apply();
+        UpdateNotice.remember(c, state.release.version);
+        UpdateNotice.clear(c);
     }
 
     /** Whether the app should show the new version by itself now. */
@@ -264,7 +313,7 @@ public final class AppUpdater {
         }
     }
 
-    private static boolean wasUpdated(Context c) {
+    static boolean wasUpdated(Context c) {
         try {
             PackageInfo p = c.getPackageManager().getPackageInfo(c.getPackageName(), 0);
             return p.lastUpdateTime > p.firstInstallTime;
@@ -281,19 +330,35 @@ public final class AppUpdater {
     // ---- looking for a new version -----------------------------------------------------------
 
     private static void onForeground(Context app) {
+        UpdateNotice.opened(app);
         if (state.phase == Phase.INSTALLING && !installPending(app)) set(fromCache(app));
         if (state.working()) return;
         WORKER.execute(() -> {
             postUnlessWorking(fromCache(app));
-            long ago = System.currentTimeMillis() - prefs(app).getLong(KEY_CHECKED, 0);
-            if (ago >= 0 && ago < CHECK_EVERY_MS) return;
             try {
-                fetch(app);
-                postUnlessWorking(fromCache(app));
+                if (fetchUnlessFresh(app, CHECK_EVERY_MS)) postUnlessWorking(fromCache(app));
             } catch (IOException | JSONException e) {
                 // Nobody asked for this check, so a missing network stays silent; the next return to the app tries again.
             }
         });
+    }
+
+    /** False when the list on the phone is younger than [age], so GitHub was not asked. */
+    static boolean fetchUnlessFresh(Context app, long age) throws IOException, JSONException {
+        long ago = System.currentTimeMillis() - prefs(app).getLong(KEY_CHECKED, 0);
+        if (ago >= 0 && ago < age) return false;
+        fetch(app);
+        return true;
+    }
+
+    /** Runs after the check or download that may be going on. */
+    static void background(Runnable work) {
+        WORKER.execute(work);
+    }
+
+    /** Shows on the screen what a check in the background has found. */
+    static void showCached(Context app) {
+        postUnlessWorking(fromCache(app));
     }
 
     /** Reads the releases page by page until it reaches the installed version, so that no change is left out. */
@@ -317,7 +382,7 @@ public final class AppUpdater {
         prefs(app).edit().putString(KEY_FEED, UpdateFeed.compact(all).toString()).putLong(KEY_CHECKED, System.currentTimeMillis()).apply();
     }
 
-    private static List<UpdateFeed.Release> cached(Context c) {
+    static List<UpdateFeed.Release> cached(Context c) {
         try {
             return UpdateFeed.parse(new JSONArray(prefs(c).getString(KEY_FEED, "[]")), REPO, PRERELEASES);
         } catch (JSONException e) {
@@ -375,7 +440,7 @@ public final class AppUpdater {
         connection.setReadTimeout(30_000);
         connection.setRequestProperty("User-Agent", REPO.substring(REPO.indexOf('/') + 1) + "-update-check");
         int code = connection.getResponseCode();
-        if (code == 200) return new Source(connection.getInputStream(), connection.getContentLengthLong(), connection);
+        if (code == 200) return new Source(connection.getInputStream(), Build.VERSION.SDK_INT >= 24 ? connection.getContentLengthLong() : connection.getContentLength(), connection);
         connection.disconnect();
         throw new Refused(code == 403 || code == 429 ? Problem.LIMIT : Problem.SERVER);
     }
@@ -532,12 +597,18 @@ public final class AppUpdater {
         });
     }
 
+    /** Tells the screens to look again, although the update itself has not moved on. */
+    static void refresh() {
+        State s = state;
+        set(new State(s.phase, s.release, s.changes, s.percent, s.problem));
+    }
+
     private static void set(State next) {
         state = next;
         for (Listener l : LISTENERS) l.onUpdateState(next);
     }
 
-    private static SharedPreferences prefs(Context c) {
+    static SharedPreferences prefs(Context c) {
         return c.getApplicationContext().getSharedPreferences("app_update", Context.MODE_PRIVATE);
     }
 }
