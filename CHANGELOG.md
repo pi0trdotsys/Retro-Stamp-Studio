@@ -13,6 +13,7 @@ Zmiany w aplikacji LUMA dateback na Androida. Najnowsza wersja jest na górze.
 - **Czytelne komunikaty** przy plikach HEIC, większych niż 50 MB i takich, które nie są zdjęciami.
 - **Stemple bez internetu.** Kroje pisma są częścią aplikacji, więc wyglądają tak samo bez sieci.
 - Poprawka: zamknięte okno udostępniania nie otwiera się ponownie.
+- Poprawka: gdy telefon jest w jasnym trybie, zegar i ikony na górze są białe, więc widać je na ciemnym tle aplikacji.
 - Poprawka: style Newsprint i Telegram nie zamykają aplikacji przy niepoprawnym miesiącu.
 
 ## [1.2.0] - 2026-08-30

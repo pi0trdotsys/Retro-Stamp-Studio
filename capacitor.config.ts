@@ -9,6 +9,10 @@ const config: CapacitorConfig = {
   webDir: ".output-apk",
   // The colour of the page: without it the web view is white until the first paint.
   backgroundColor: "#0A0704",
+  plugins: {
+    // The app is always dark, so the clock and icons stay white also when the phone is in light mode.
+    SystemBars: { style: "DARK" },
+  },
 };
 
 export default config;
