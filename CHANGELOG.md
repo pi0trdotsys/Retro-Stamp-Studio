@@ -18,6 +18,22 @@ Zmiany w aplikacji LUMA dateback na Androida. Najnowsza wersja jest na górze.
 - Poprawka: gdy telefon jest w jasnym trybie, zegar i ikony na górze są białe, więc widać je na ciemnym tle aplikacji.
 - Poprawka: style Newsprint i Telegram nie zamykają aplikacji przy niepoprawnym miesiącu.
 
+### English
+
+- **In Polish and English.** The whole app, messages and notifications included, is in both languages. The language follows the phone, and you can pick another one at the bottom of the screen. The stamps on photos stay as they were.
+- **Updates from inside the app.** LUMA checks for a new version by itself (when you open it, at most every 6 hours), lists all the changes since your version and installs it with one button.
+- **A notification about a new version.** Once a day LUMA checks in the background for a new version and sends a notification with the list of changes and an “Update” button. The switch is in the “Updates” section.
+- **“What's new” after an update.** The same list is always available at the bottom of the screen, next to the version number.
+- **The preview matches the export.** The place, size and typeface of the stamp on the screen are the same as in the saved file, and the preview no longer crops the photo.
+- **Saving to the gallery.** “Save to gallery” saves the photo straight to `Pictures/LUMA dateback`. “Share” stays as the second button. On Android 9 and older, saving opens the share window.
+- **Large photos.** An export above 24 MP or 16,384 px on one side is scaled down to fit in memory. The app tells you about it.
+- **New start screen:** focus, shutter and a date burned into a photo. The NullPointer Studio mark is at the bottom.
+- **Clear messages** for HEIC files, files over 50 MB and files that are not photos.
+- **Stamps without internet.** The typefaces are part of the app, so they look the same offline.
+- Fix: a share window you closed does not open again.
+- Fix: when the phone is in light mode, the clock and the icons at the top are white, so you can see them on the dark background of the app.
+- Fix: the Newsprint and Telegram styles do not close the app when the month is wrong.
+
 ## [1.2.0] - 2026-08-30
 
 - **Nowa ikona aplikacji:** przysłona aparatu i narożniki celownika na ciemnym tle.
