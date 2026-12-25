@@ -123,7 +123,7 @@ public class AppUpdatePlugin extends Plugin implements AppUpdater.Listener {
         JSArray out = new JSArray();
         for (UpdateFeed.Release r : releases) {
             JSArray lines = new JSArray();
-            for (UpdateFeed.Line l : r.changes) {
+            for (UpdateFeed.Line l : texts.changes(r)) {
                 JSObject line = new JSObject();
                 line.put("kind", l.kind.name().toLowerCase(Locale.ROOT));
                 line.put("text", l.text);

@@ -1,5 +1,6 @@
 package com.lumadateback.app.update;
 
+import java.util.List;
 import java.util.Locale;
 
 /** Words of the update screens, in Polish or English. */
@@ -30,6 +31,9 @@ public final class UpdateTexts {
     String language() {
         return auto ? "auto" : pl ? "pl" : "en";
     }
+
+    /** What changed in this version, in this language when the notes have it. */
+    public List<UpdateFeed.Line> changes(UpdateFeed.Release r) { return r.changes(pl); }
 
     public String title() { return pl ? "Aktualizacje" : "Updates"; }
     public String installed(String version) { return (pl ? "Masz wersję " : "You have version ") + version; }

@@ -76,12 +76,12 @@ final class UpdateWatch {
     static String summary(List<UpdateFeed.Release> changes, UpdateTexts texts, int max) {
         StringBuilder out = new StringBuilder();
         int left = 0;
-        for (UpdateFeed.Release r : changes) for (UpdateFeed.Line l : r.changes) if (l.kind != UpdateFeed.Kind.HEADING) left++;
+        for (UpdateFeed.Release r : changes) for (UpdateFeed.Line l : texts.changes(r)) if (l.kind != UpdateFeed.Kind.HEADING) left++;
         if (left == 0) return texts.noChanges();
         int room = max - texts.more(left).length() - 1;
         for (UpdateFeed.Release r : changes) {
             String title = changes.size() > 1 ? texts.version(r.version, "") : "";
-            for (UpdateFeed.Line l : r.changes) {
+            for (UpdateFeed.Line l : texts.changes(r)) {
                 if (l.kind == UpdateFeed.Kind.HEADING) continue;
                 String line = (title.isEmpty() ? "" : title + "\n") + (l.kind == UpdateFeed.Kind.ITEM ? "• " : "") + l.text;
                 title = "";

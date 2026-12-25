@@ -65,6 +65,20 @@ public final class UpdateFeed {
             this.sha256 = sha256;
         }
 
+        /**
+         * The changes in one language. Notes may be written twice: in Polish, then the same under a heading "English".
+         * Without that heading, or when the wanted part is empty, these are all the changes.
+         */
+        List<Line> changes(boolean polish) {
+            for (int i = 0; i < changes.size(); i++) {
+                Line l = changes.get(i);
+                if (l.kind != Kind.HEADING || !l.text.equalsIgnoreCase("English")) continue;
+                List<Line> part = polish ? changes.subList(0, i) : changes.subList(i + 1, changes.size());
+                return part.isEmpty() ? changes : part;
+            }
+            return changes;
+        }
+
         public boolean installable() {
             return !apkUrl.isEmpty();
         }
