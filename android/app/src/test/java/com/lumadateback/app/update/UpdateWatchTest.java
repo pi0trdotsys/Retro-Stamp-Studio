@@ -149,6 +149,16 @@ public class UpdateWatchTest {
         assertEquals(new UpdateTexts(true).noChanges(), UpdateWatch.summary(new FakePhone().release("v1.1.0", "").releases(), new UpdateTexts(true), 100));
     }
 
+    @Test public void notesWrittenInTwoLanguagesAreShownInOne() throws Exception {
+        List<UpdateFeed.Release> both = new FakePhone().release("v1.1.0", "### Nowe\n\n- Zmiana\n\n### English\n\n- Change\n- Another").releases();
+        assertEquals("• Zmiana", UpdateWatch.summary(both, new UpdateTexts(true), 1000));
+        assertEquals("• Change\n• Another", UpdateWatch.summary(both, new UpdateTexts(false), 1000));
+        List<UpdateFeed.Release> one = new FakePhone().release("v1.1.0", "- Zmiana").releases();
+        assertEquals("• Zmiana", UpdateWatch.summary(one, new UpdateTexts(false), 1000));
+        List<UpdateFeed.Release> onlyEnglish = new FakePhone().release("v1.1.0", "### English\n- Change").releases();
+        assertEquals("• Change", UpdateWatch.summary(onlyEnglish, new UpdateTexts(true), 1000));
+    }
+
     @Test public void countsInPolishAndKeepsQuietAtNight() {
         UpdateTexts pl = new UpdateTexts(true);
         assertEquals("i jeszcze 1 zmiana", pl.more(1));
